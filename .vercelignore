@@ -1,0 +1,49 @@
+# Ignore everything except the countdown page
+
+# Source files (not ready yet)
+src/
+app/
+pages/
+components/
+lib/
+hooks/
+utils/
+contracts/
+scripts/
+styles/
+public/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+
+# Config
+next.config.*
+tailwind.config.*
+postcss.config.*
+tsconfig.*
+prisma/
+supabase/
+
+# Env
+.env*
+
+# Tests
+__tests__/
+*.test.*
+*.spec.*
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# ✅ Only index.html and vercel.json are deployed
