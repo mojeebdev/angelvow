@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import { DonateModal } from "@/components/wishes/donate-modal"
@@ -29,15 +29,27 @@ export default function WishPage() {
   const [loading, setLoading] = useState(true)
   const [donateOpen, setDonateOpen] = useState(false)
 
-  const load = () => fetch(`/api/wishes/${params.id}`).then(r => r.json()).then(d => setWish(d.wish ?? null))
+  // Use useCallback to prevent the "missing dependency" ESLint warning
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/wishes/${params.id}`)
+      const d = await r.json()
+      setWish(d.wish ?? null)
+    } catch (error) {
+      console.error("Failed to load wish:", error)
+    }
+  }, [params.id])
 
-  useEffect(() => { load().finally(() => setLoading(false)) }, [params.id])
+  useEffect(() => { 
+    load().finally(() => setLoading(false)) 
+  }, [load])
 
   if (loading) return (
     <div className="max-w-2xl mx-auto py-12 flex flex-col gap-3">
       {[...Array(5)].map((_, i) => <div key={i} className="h-14 animate-pulse" style={{ background: "rgba(255,255,255,0.02)" }} />)}
     </div>
   )
+  
   if (!wish) return (
     <div className="max-w-2xl mx-auto py-32 text-center">
       <p className="font-mono text-xs tracking-widest" style={{ color: "rgba(255,255,255,0.2)" }}>WISH NOT FOUND</p>
@@ -91,7 +103,6 @@ export default function WishPage() {
           </span>
         </div>
 
-        {/* Segmented progress */}
         <div className="flex gap-0.5 h-1.5 mb-4">
           {Array.from({ length: 30 }).map((_, i) => (
             <div key={i} className="flex-1"
@@ -115,7 +126,6 @@ export default function WishPage() {
         </button>
       </div>
 
-      {/* Story */}
       <div className="mb-10 pb-10" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
         <h2 className="font-mono text-[10px] tracking-widest uppercase mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>
           The Story
@@ -130,7 +140,6 @@ export default function WishPage() {
         </div>
       </div>
 
-      {/* Donors */}
       <div>
         <h2 className="font-mono text-[10px] tracking-widest uppercase mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>
           Donors ({wish._count.donations})
@@ -168,8 +177,11 @@ export default function WishPage() {
       </div>
 
       {donateOpen && (
-        <DonateModal wish={wish} onClose={() => setDonateOpen(false)}
-          onSuccess={() => { setDonateOpen(false); load() }} />
+        <DonateModal 
+          wish={wish} 
+          onClose={() => setDonateOpen(false)}
+          onSuccess={() => load()} 
+        />
       )}
     </div>
   )

@@ -80,7 +80,7 @@ export function Navbar() {
                 <div className="absolute right-0 top-full mt-1 w-44 opacity-0 pointer-events-none group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all"
                   style={{ background: "#0D1117", border: "1px solid rgba(245,166,35,0.12)", boxShadow: "0 12px 40px rgba(0,0,0,0.6)" }}>
                   {user && (
-                    <Link href={`/profile/${user.username ?? user.name?.toLowerCase().replace(/\s+/g, "-") ?? "me"}`}
+                    <Link href={`/profile/${(user as any).username ?? user.name?.toLowerCase().replace(/\s+/g, "-") ?? "me"}`}
                       className="block px-4 py-3 text-xs font-mono tracking-wide transition-colors hover:bg-white/5"
                       style={{ color: "rgba(255,255,255,0.5)", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
                       Profile
