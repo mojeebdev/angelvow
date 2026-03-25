@@ -102,7 +102,7 @@ export function WishDetail({ wish, onDonateSuccess }: WishDetailProps) {
                     </span>
                   </div>
                   {d.message && (
-                    <p className="text-xs mt-1 leading-relaxed" style={{ color: "rgba(255,255,255,0.3)" }}>"{d.message}"</p>
+                    <p className="text-xs mt-1 leading-relaxed" style={{ color: "rgba(255,255,255,0.3)" }}>&quot;{d.message}&quot;</p>
                   )}
                   <p className="text-[10px] font-mono mt-1" style={{ color: "rgba(255,255,255,0.2)" }}>
                     {formatDate(d.createdAt as string)}

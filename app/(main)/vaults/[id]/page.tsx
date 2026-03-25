@@ -1,7 +1,10 @@
 "use client"
 
+"use client"
+
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
+import Link from "next/link"
 import { useAccount } from "wagmi"
 import { useJoinVault, useDistributeVault, useVaultRefund, useVaultOnChain, useIsMember, useIsWinner, useVaultWinners } from "@/hooks/use-vault-contract"
 import { formatDate } from "@/lib/utils/format"
@@ -114,7 +117,7 @@ export default function VaultDetailPage() {
   return (
     <div className="max-w-2xl mx-auto py-4">
       <p className="font-mono text-xs mb-8" style={{ color: "rgba(255,255,255,0.25)" }}>
-        <a href="/vaults" style={{ color: "rgba(245,166,35,0.5)" }}>Vaults</a> / {vault.name}
+        <Link href="/vaults" style={{ color: "rgba(245,166,35,0.5)" }}>Vaults</Link> / {vault.name}
       </p>
 
       {/* Header */}

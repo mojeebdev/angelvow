@@ -11,6 +11,9 @@ const pool =
   globalForPrisma.pool ??
   new Pool({
     connectionString: process.env.DATABASE_URL,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 2000,
   })
 
 if (process.env.NODE_ENV !== 'production') {
@@ -20,7 +23,11 @@ if (process.env.NODE_ENV !== 'production') {
 const adapter = new PrismaPg(pool)
 
 export const prisma =
-  globalForPrisma.prisma ?? new PrismaClient({ adapter })
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    adapter,
+    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  })
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { formatDate } from "@/lib/utils/format"
 
 type Profile = {
@@ -72,7 +73,7 @@ export default function ProfilePage() {
       <div className="rounded-2xl p-6 mb-8 flex items-start gap-5"
         style={{ background: "linear-gradient(160deg, #111827 0%, #0D1117 100%)", border: "1px solid rgba(245,166,35,0.1)" }}>
         {profile.image ? (
-          <img src={profile.image} alt="" className="w-16 h-16 rounded-full shrink-0" />
+          <Image src={profile.image} alt="" width={64} height={64} className="w-16 h-16 rounded-full shrink-0" />
         ) : (
           <div className="w-16 h-16 rounded-full shrink-0 flex items-center justify-center text-2xl font-semibold"
             style={{ background: "rgba(245,166,35,0.15)", color: "#F5A623", fontFamily: "'Cormorant Garamond', serif" }}>
