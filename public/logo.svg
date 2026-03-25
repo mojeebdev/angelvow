@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Outer hex -->
+  <polygon points="100,18 149,46 149,102 100,130 51,102 51,46"
+    fill="none" stroke="#F5A623" stroke-width="2.5"/>
+  <!-- Inner hex -->
+  <polygon points="100,42 121,54 121,78 100,90 79,78 79,54"
+    fill="none" stroke="#F5A623" stroke-width="1.2" opacity="0.55"/>
+  <!-- Left wing -->
+  <path d="M51,74 Q20,52 10,72 Q22,88 49,84"
+    fill="none" stroke="#F5A623" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M51,74 Q28,64 22,80"
+    fill="none" stroke="#F5A623" stroke-width="0.9" stroke-linecap="round" opacity="0.45"/>
+  <!-- Right wing -->
+  <path d="M149,74 Q180,52 190,72 Q178,88 151,84"
+    fill="none" stroke="#F5A623" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M149,74 Q172,64 178,80"
+    fill="none" stroke="#F5A623" stroke-width="0.9" stroke-linecap="round" opacity="0.45"/>
+  <!-- Center dot -->
+  <circle cx="100" cy="66" r="5" fill="#F5A623"/>
+  <!-- Vertex dots -->
+  <circle cx="100" cy="18" r="2.5" fill="#F5A623" opacity="0.7"/>
+  <circle cx="100" cy="130" r="2.5" fill="#F5A623" opacity="0.7"/>
+</svg>

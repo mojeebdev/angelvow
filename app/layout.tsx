@@ -20,15 +20,19 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "AngelVow — Wish. Give. Fulfill.",
-  description: "A decentralized platform for making and fulfilling wishes on-chain.",
+  description: "Real people. Real needs. Funded on-chain.",
+  metadataBase: new URL("https://angelvow.xyz"),
   openGraph: {
     title: "AngelVow",
-    description: "Wish. Give. Fulfill.",
+    description: "Real people. Real needs. Funded on-chain.",
     url: "https://angelvow.xyz",
     siteName: "AngelVow",
-    images: [{ url: "/og-image.png" }],
-    locale: "en_US",
-    type: "website",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AngelVow",
+    description: "Real people. Real needs. Funded on-chain.",
   },
 }
 

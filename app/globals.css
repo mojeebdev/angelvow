@@ -1,4 +1,3 @@
-/* app/globals.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,22 +7,39 @@
   --foreground: #F5F0E8;
   --gold: #F5A623;
   --orange: #E8712A;
-  --muted: #6B7280;
-  --border: rgba(245, 166, 35, 0.15);
-  --font-cormorant: var(--font-cormorant);
-  --font-dm-mono: var(--font-dm-mono);
+  --muted: rgba(255,255,255,0.35);
+  --muted-dark: rgba(255,255,255,0.15);
+  --border: rgba(245,166,35,0.12);
+  --border-subtle: rgba(255,255,255,0.06);
+  --surface: rgba(255,255,255,0.02);
+  --surface-hover: rgba(255,255,255,0.04);
+  --card: linear-gradient(160deg, #111827 0%, #0D1117 100%);
 }
 
 * {
-  border-color: var(--border);
+  box-sizing: border-box;
+  border-color: var(--border-subtle);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-cormorant), serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono, [class*="font-mono"] {
+  font-family: var(--font-dm-mono), monospace;
 }
 
 ::selection {
   background: var(--gold);
   color: var(--background);
 }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(245,166,35,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(245,166,35,0.4); }
