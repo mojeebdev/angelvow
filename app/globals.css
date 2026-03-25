@@ -1,0 +1,29 @@
+/* app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0D1117;
+  --foreground: #F5F0E8;
+  --gold: #F5A623;
+  --orange: #E8712A;
+  --muted: #6B7280;
+  --border: rgba(245, 166, 35, 0.15);
+  --font-cormorant: var(--font-cormorant);
+  --font-dm-mono: var(--font-dm-mono);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--background);
+}
