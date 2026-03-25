@@ -27,10 +27,11 @@ export function ConnectWallet() {
     )
   }
 
+  // Fixed the broken characters here
   const ICONS: Record<string, string> = {
-    MetaMask: "í¶Š",
-    "Coinbase Wallet": "í´µ",
-    injected: "í´Œ",
+    MetaMask: "ðŸ¦Š",
+    "Coinbase Wallet": "ðŸ’™",
+    injected: "ðŸ”Œ",
   }
 
   return (
@@ -47,7 +48,8 @@ export function ConnectWallet() {
             color: "#F0E6D3",
           }}
         >
-          <span>{ICONS[connector.name] ?? "í±›"}</span>
+          {/* Fixed the fallback character here too */}
+          <span>{ICONS[connector.name] ?? "âœ¨"}</span>
           {isPending ? "Connecting..." : `Connect ${connector.name}`}
         </button>
       ))}
