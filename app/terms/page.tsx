@@ -1,4 +1,41 @@
-"use client"
+import type { Metadata } from "next"
+import type { ReactNode } from "react"
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions — AngelVow",
+  description:
+    "Read the Terms and Conditions for using AngelVow, including on-chain transaction finality, refunds, prohibited use, and dispute resolution.",
+  openGraph: {
+    title: "Terms & Conditions — AngelVow",
+    url: "https://angelvow.xyz/terms",
+    siteName: "AngelVow",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms & Conditions — AngelVow",
+    creator: "@mojeebeth",
+  },
+  robots: { index: true, follow: false },
+}
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "AngelVow Terms & Conditions",
+  url: "https://angelvow.xyz/terms",
+  datePublished: "2026-03-22",
+  dateModified: "2026-03-22",
+  publisher: {
+    "@type": "Organization",
+    name: "BlindspotLab",
+    url: "https://blindspotlab.xyz",
+  },
+  about: {
+    "@type": "Thing",
+    name: "Terms and Conditions",
+  },
+}
 
 const TERMS = `AngelVow is provided as a decentralized platform. By using it, you agree to these terms.
 
@@ -60,8 +97,8 @@ Email: support@angelvow.xyz
 X: @mojeebeth
 Website: angelvow.xyz`
 
-function renderContent(text: string) {
-  const elements: React.ReactNode[] = []
+function renderContent(text: string): ReactNode[] {
+  const elements: ReactNode[] = []
   const lines = text.split("\n")
   let liBuffer: string[] = []
   let isFirstPara = true
@@ -91,7 +128,7 @@ function renderContent(text: string) {
       liBuffer.push(line.replace("- ", "").replace(/\*\*(.*?)\*\*/g, "$1"))
     } else if (line.startsWith("**") && line.includes(":")) {
       flushList(`l${i}`)
-      elements.push(<p key={i} style={{ fontSize: 12, color: "rgba(26,20,16,0.4)" }}>{line.replace(/\*\*(.*?)\*\*/g, "$1")}</p>)
+      elements.push(<p key={i} style={{ fontSize: 12, color: "rgba(26,20,16,0.4)", letterSpacing: "0.02em" }}>{line.replace(/\*\*(.*?)\*\*/g, "$1")}</p>)
     } else {
       flushList(`l${i}`)
       if (isFirstPara) {
@@ -108,33 +145,39 @@ function renderContent(text: string) {
 
 export default function TermsPage() {
   return (
-    <div>
-      <div style={{
-        background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
-        padding: "56px 28px 48px",
-      }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E07B39", marginBottom: 14 }}>
-            Legal
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div>
+        <div style={{
+          background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
+          padding: "56px 28px 48px",
+        }}>
+          <div style={{ maxWidth: 720, margin: "0 auto" }}>
+            <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E07B39", marginBottom: 14 }}>
+              Legal
+            </p>
+            <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: "clamp(36px, 5vw, 52px)", fontWeight: 400, color: "#1A1410" }}>
+              Terms & Conditions
+            </h1>
+          </div>
+        </div>
+
+        <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 28px 80px" }}>
+          <div style={{ padding: "32px", background: "#fff", border: "1px solid rgba(26,20,16,0.07)", borderRadius: 16 }}>
+            {renderContent(TERMS)}
+          </div>
+
+          <p style={{ textAlign: "center", fontSize: 13, color: "rgba(26,20,16,0.4)", marginTop: 28 }}>
+            Questions?{" "}
+            <a href="mailto:support@angelvow.xyz" style={{ color: "#E07B39", textDecoration: "none" }}>
+              support@angelvow.xyz
+            </a>
           </p>
-          <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: "clamp(36px, 5vw, 52px)", fontWeight: 400, color: "#1A1410" }}>
-            Terms & Conditions
-          </h1>
         </div>
       </div>
-
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 28px 80px" }}>
-        <div style={{ padding: "32px", background: "#fff", border: "1px solid rgba(26,20,16,0.07)", borderRadius: 16 }}>
-          {renderContent(TERMS)}
-        </div>
-
-        <p style={{ textAlign: "center", fontSize: 13, color: "rgba(26,20,16,0.4)", marginTop: 28 }}>
-          Questions?{" "}
-          <a href="mailto:support@angelvow.xyz" style={{ color: "#E07B39", textDecoration: "none" }}>
-            support@angelvow.xyz
-          </a>
-        </p>
-      </div>
-    </div>
+    </>
   )
 }

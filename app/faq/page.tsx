@@ -137,7 +137,7 @@ export default function FAQPage() {
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <a
-                href="https://x.com/angelvow"
+                href="https://x.com/blindspotlab"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
