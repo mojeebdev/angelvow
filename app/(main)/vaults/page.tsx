@@ -2,19 +2,15 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { VaultCard } from "@/components/vaults/vault-card"
+import type { Vault } from "@/types/vault"
 
-type Vault = {
-  id: string
-  name: string
-  description: string | null
-  balance: string
-  isActive: boolean
-  creator: { name: string | null }
+type VaultWithMeta = Vault & {
+  owner: { id: string; name: string | null; username: string | null; image: string | null }
   _count: { members: number; wishes: number }
 }
 
 export default function VaultsPage() {
-  const [vaults, setVaults] = useState<Vault[]>([])
+  const [vaults, setVaults] = useState<VaultWithMeta[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -26,7 +22,6 @@ export default function VaultsPage() {
 
   return (
     <div>
-      {/* Hero */}
       <div style={{
         background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
         padding: "56px 28px 48px",
@@ -54,7 +49,6 @@ export default function VaultsPage() {
         </div>
       </div>
 
-      {/* Content */}
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
         {loading ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>

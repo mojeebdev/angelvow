@@ -3,7 +3,7 @@ import type { Vault } from "@/types/vault"
 
 type VaultWithMeta = Vault & {
   _count?: { members: number; wishes: number }
-  creator?: { name: string | null }
+  owner?: { id: string; name: string | null; username: string | null; image: string | null }
 }
 
 export function VaultCard({ vault }: { vault: VaultWithMeta }) {
@@ -68,10 +68,10 @@ export function VaultCard({ vault }: { vault: VaultWithMeta }) {
           <span>{vault._count?.members ?? 0} members</span>
           <span>·</span>
           <span>{vault._count?.wishes ?? 0} wishes</span>
-          {vault.creator?.name && (
+          {vault.owner?.name && (
             <>
               <span>·</span>
-              <span>by {vault.creator.name}</span>
+              <span>by {vault.owner.name}</span>
             </>
           )}
         </div>
