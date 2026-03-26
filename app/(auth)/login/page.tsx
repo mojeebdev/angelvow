@@ -1,45 +1,50 @@
-import { ConnectWallet } from "@/components/wallet/connect-wallet"
 import { GoogleSignIn } from "@/components/auth/google-sign-in"
 
 export default function LoginPage() {
   return (
-    <div className="flex flex-col gap-8">
-      {/* Logo mark */}
-      <div className="text-center flex flex-col items-center gap-4">
-        <svg width="48" height="48" viewBox="0 0 200 200" fill="none">
-          <polygon points="100,18 149,46 149,102 100,130 51,102 51,46" stroke="#F5A623" strokeWidth="8"/>
-          <polygon points="100,42 121,54 121,78 100,90 79,78 79,54" stroke="#F5A623" strokeWidth="4" opacity="0.5"/>
-          <path d="M51,74 Q20,52 10,72 Q22,88 49,84" stroke="#F5A623" strokeWidth="6" strokeLinecap="round"/>
-          <path d="M149,74 Q180,52 190,72 Q178,88 151,84" stroke="#F5A623" strokeWidth="6" strokeLinecap="round"/>
-          <circle cx="100" cy="66" r="8" fill="#F5A623"/>
-        </svg>
-        <div>
-          <h1 className="font-light tracking-widest text-4xl" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F5A623", letterSpacing: "0.15em" }}>
-            AngelVow
-          </h1>
-          <p className="font-mono text-[10px] tracking-widest uppercase mt-2" style={{ color: "rgba(255,255,255,0.25)", letterSpacing: "0.2em" }}>
-            Wish · Give · Fulfill
-          </p>
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #FBF7F2 100%)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      padding: 24,
+    }}>
+      <div style={{
+        width: "100%", maxWidth: 420,
+        background: "#fff",
+        border: "1px solid rgba(26,20,16,0.08)",
+        borderRadius: 20,
+        padding: "44px 40px",
+        boxShadow: "0 8px 40px rgba(26,20,16,0.08)",
+        textAlign: "center",
+      }}>
+        {/* Logo */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, marginBottom: 32 }}>
+          <svg width="28" height="28" viewBox="0 0 200 200" fill="none">
+            <polygon points="100,18 149,46 149,102 100,130 51,102 51,46" stroke="#E07B39" strokeWidth="10" fill="none"/>
+            <polygon points="100,46 121,58 121,82 100,94 79,82 79,58" stroke="#E07B39" strokeWidth="5" fill="none" opacity="0.45"/>
+            <circle cx="100" cy="70" r="9" fill="#E07B39"/>
+          </svg>
+          <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 500, color: "#1A1410" }}>
+            Angel<span style={{ color: "#E07B39" }}>Vow</span>
+          </span>
         </div>
-      </div>
 
-      {/* Divider */}
-      <div className="h-px" style={{ background: "rgba(245,166,35,0.1)" }} />
+        <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410", marginBottom: 8 }}>
+          Welcome back
+        </h1>
+        <p style={{ fontSize: 13, color: "rgba(26,20,16,0.45)", marginBottom: 32, lineHeight: 1.6 }}>
+          Sign in to make wishes, fund others,<br />and join the community.
+        </p>
 
-      <div className="flex flex-col gap-3">
         <GoogleSignIn />
-        <div className="flex items-center gap-4 my-1">
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-          <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(255,255,255,0.2)" }}>or</span>
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-        </div>
-        <ConnectWallet />
-      </div>
 
-      <p className="font-mono text-[10px] text-center tracking-wide" style={{ color: "rgba(255,255,255,0.2)" }}>
-        By continuing you agree to our{" "}
-        <a href="/terms" style={{ color: "rgba(245,166,35,0.5)", textDecoration: "underline" }}>terms of service</a>.
-      </p>
+        <p style={{ marginTop: 24, fontSize: 11, color: "rgba(26,20,16,0.3)", lineHeight: 1.7 }}>
+          By signing in, you agree to our{" "}
+          <a href="/terms" style={{ color: "#E07B39", textDecoration: "none" }}>Terms</a>
+          {" "}and{" "}
+          <a href="/legal" style={{ color: "#E07B39", textDecoration: "none" }}>Privacy Policy</a>.
+        </p>
+      </div>
     </div>
   )
 }

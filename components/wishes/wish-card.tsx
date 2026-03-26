@@ -10,44 +10,82 @@ type WishWithMeta = Wish & {
 }
 
 export function WishCard({ wish }: { wish: WishWithMeta }) {
+  const pct = Math.min(Math.round((Number(wish.raisedAmount) / Number(wish.goalAmount)) * 100), 100)
+  const almostFunded = pct >= 75
+
   return (
-    <Link href={`/wish/${wish.id}`} className="group block">
-      <article
-        className="relative flex flex-col h-full rounded-2xl overflow-hidden border transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl"
-        style={{
-          background: "linear-gradient(160deg, #111827 0%, #0D1117 100%)",
-          borderColor: wish.isUrgent ? "rgba(232,113,42,0.4)" : "rgba(245,166,35,0.12)",
-          boxShadow: wish.isUrgent
-            ? "0 0 0 1px rgba(232,113,42,0.15), 0 4px 24px rgba(0,0,0,0.4)"
-            : "0 4px 24px rgba(0,0,0,0.3)",
+    <Link href={`/wish/${wish.id}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
+      <article style={{
+        background: "#fff",
+        border: "1px solid rgba(26,20,16,0.07)",
+        borderRadius: 16,
+        padding: 22,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
+        transition: "transform 0.2s, box-shadow 0.2s",
+        cursor: "pointer",
+      }}
+        onMouseEnter={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
         }}
       >
-        <div className="absolute top-4 right-4">
-          <UrgencyBadge urgent={wish.isUrgent} />
+        {/* Top: avatar + badges */}
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{
+              width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
+              background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
+              color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 12, fontWeight: 700,
+            }}>
+              {wish.user.name?.[0]?.toUpperCase() ?? "?"}
+            </div>
+            <span style={{ fontSize: 12, fontWeight: 500, color: "rgba(26,20,16,0.55)" }}>
+              {wish.user.name ?? "Anonymous"}
+            </span>
+          </div>
+          <div style={{ display: "flex", gap: 5 }}>
+            <UrgencyBadge urgent={wish.isUrgent} />
+            {wish.vault && (
+              <span className="badge badge-vault">⬡ {wish.vault.name}</span>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col flex-1 p-6 gap-4">
-          {wish.vault && (
-            <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded self-start"
-              style={{ background: "rgba(255,255,255,0.04)", color: "rgba(255,255,255,0.3)" }}>
-              ⬡ {wish.vault.name}
-            </span>
-          )}
+        {/* Title */}
+        <h2 style={{
+          fontFamily: "var(--font-playfair), serif",
+          fontSize: 18, fontWeight: 400, lineHeight: 1.3,
+          color: "#1A1410", marginBottom: 8,
+        }}>
+          {wish.title}
+        </h2>
 
-          <h2 className="text-xl leading-snug font-semibold pr-16"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-            {wish.title}
-          </h2>
+        {/* Description */}
+        <p style={{
+          fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
+          marginBottom: 18,
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+        }}>
+          {wish.description}
+        </p>
 
-          <p className="text-sm leading-relaxed line-clamp-3" style={{ color: "rgba(255,255,255,0.45)" }}>
-            {wish.description}
-          </p>
-
-          <div className="mt-auto pt-2 flex flex-col gap-3">
-            <FundingProgress raised={wish.raisedAmount} goal={wish.goalAmount} />
-            <div className="flex justify-between text-xs font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>
-              <span>{wish.user.name ?? "Anonymous"} · {wish._count?.donations ?? 0} donors</span>
-            </div>
+        {/* Progress */}
+        <div style={{ marginTop: "auto", paddingTop: 14, borderTop: "1px solid rgba(26,20,16,0.06)" }}>
+          <FundingProgress raised={wish.raisedAmount} goal={wish.goalAmount} />
+          <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
+            <span>{wish._count?.donations ?? 0} donor{(wish._count?.donations ?? 0) !== 1 ? "s" : ""}</span>
           </div>
         </div>
       </article>

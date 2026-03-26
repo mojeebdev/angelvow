@@ -7,8 +7,9 @@ import { formatAddress } from "@/lib/utils/format"
 import Image from "next/image"
 
 const NAV_LINKS = [
-  { href: "/feed", label: "Feed" },
+  { href: "/feed",   label: "Feed" },
   { href: "/vaults", label: "Vaults" },
+  { href: "/about",  label: "About" },
 ]
 
 export function Navbar() {
@@ -20,84 +21,108 @@ export function Navbar() {
   const displayName = user?.name?.split(" ")[0] ?? shortWallet ?? null
 
   return (
-    <nav className="sticky top-0 z-50" style={{
-      background: "rgba(13,17,23,0.92)",
+    <nav style={{
+      position: "sticky", top: 0, zIndex: 50,
+      background: "rgba(251,247,242,0.92)",
       backdropFilter: "blur(16px)",
-      borderBottom: "1px solid rgba(245,166,35,0.08)",
+      borderBottom: "1px solid rgba(26,20,16,0.08)",
     }}>
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between gap-8">
-        <Link href="/feed" className="shrink-0 flex items-center gap-2.5 group">
-          <svg width="22" height="22" viewBox="0 0 200 200" fill="none">
-            <polygon points="100,18 149,46 149,102 100,130 51,102 51,46" stroke="#F5A623" strokeWidth="8"/>
-            <polygon points="100,42 121,54 121,78 100,90 79,78 79,54" stroke="#F5A623" strokeWidth="4" opacity="0.5"/>
-            <path d="M51,74 Q20,52 10,72 Q22,88 49,84" stroke="#F5A623" strokeWidth="6" strokeLinecap="round"/>
-            <path d="M149,74 Q180,52 190,72 Q178,88 151,84" stroke="#F5A623" strokeWidth="6" strokeLinecap="round"/>
-            <circle cx="100" cy="66" r="8" fill="#F5A623"/>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 28px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
+
+        {/* Logo */}
+        <Link href="/feed" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", flexShrink: 0 }}>
+          <svg width="26" height="26" viewBox="0 0 200 200" fill="none">
+            <polygon points="100,18 149,46 149,102 100,130 51,102 51,46" stroke="#E07B39" strokeWidth="10" fill="none"/>
+            <polygon points="100,46 121,58 121,82 100,94 79,82 79,58" stroke="#E07B39" strokeWidth="5" fill="none" opacity="0.45"/>
+            <circle cx="100" cy="70" r="9" fill="#E07B39"/>
           </svg>
-          <span className="text-lg font-light tracking-widest" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F5A623", letterSpacing: "0.12em" }}>
-            AngelVow
+          <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 19, fontWeight: 500, color: "#1A1410", letterSpacing: "0.01em" }}>
+            Angel<span style={{ color: "#E07B39" }}>Vow</span>
           </span>
         </Link>
 
-        <div className="hidden sm:flex items-center gap-0.5">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href}
-              className="px-4 py-1.5 text-xs font-mono tracking-widest uppercase transition-all"
-              style={{
-                color: pathname === link.href ? "#F5A623" : "rgba(255,255,255,0.35)",
-                borderBottom: pathname === link.href ? "1px solid #F5A623" : "1px solid transparent",
-                letterSpacing: "0.1em",
+        {/* Center nav */}
+        <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
+          {NAV_LINKS.map((link) => {
+            const active = pathname === link.href || (link.href !== "/feed" && pathname.startsWith(link.href))
+            return (
+              <Link key={link.href} href={link.href} style={{
+                padding: "6px 16px",
+                fontSize: 13,
+                fontWeight: active ? 600 : 400,
+                color: active ? "#E07B39" : "rgba(26,20,16,0.5)",
+                textDecoration: "none",
+                borderRadius: 100,
+                background: active ? "rgba(224,123,57,0.1)" : "transparent",
+                transition: "all 0.15s",
               }}>
-              {link.label}
-            </Link>
-          ))}
+                {link.label}
+              </Link>
+            )
+          })}
         </div>
 
-        <div className="flex items-center gap-3 ml-auto">
+        {/* Right side */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
           {user || isConnected ? (
             <>
-              <Link href="/wish/create"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-mono tracking-widest uppercase transition-all hover:brightness-110"
-                style={{ background: "linear-gradient(135deg, #F5A623, #E8712A)", color: "#0D1117", fontWeight: 600, letterSpacing: "0.08em" }}>
-                + Wish
+              <Link href="/wish/create" className="btn-primary" style={{ padding: "8px 18px", fontSize: 12 }}>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                </svg>
+                Make a Wish
               </Link>
-              <div className="relative group">
-                <button className="flex items-center gap-2 px-3 py-1.5 transition-colors"
-                  style={{ border: "1px solid rgba(245,166,35,0.15)", background: "rgba(245,166,35,0.04)" }}>
+
+              <div style={{ position: "relative" }} className="group">
+                <button style={{
+                  display: "flex", alignItems: "center", gap: 8,
+                  padding: "7px 14px",
+                  border: "1px solid rgba(26,20,16,0.12)",
+                  borderRadius: 100,
+                  background: "transparent",
+                  cursor: "pointer",
+                  fontSize: 13,
+                  color: "rgba(26,20,16,0.6)",
+                }}>
                   {user?.image ? (
-                    <Image src={user.image} alt="" width={18} height={18} className="rounded-full" />
+                    <Image src={user.image} alt="" width={20} height={20} style={{ borderRadius: "50%" }} />
                   ) : (
-                    <div className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-mono"
-                      style={{ background: "rgba(245,166,35,0.2)", color: "#F5A623" }}>
+                    <div style={{
+                      width: 20, height: 20, borderRadius: "50%",
+                      background: "rgba(224,123,57,0.15)", color: "#E07B39",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: 10, fontWeight: 700,
+                    }}>
                       {displayName?.[0]?.toUpperCase() ?? "?"}
                     </div>
                   )}
-                  <span className="text-xs font-mono hidden sm:block" style={{ color: "rgba(255,255,255,0.5)", letterSpacing: "0.05em" }}>
-                    {displayName}
-                  </span>
-                  <span style={{ color: "rgba(245,166,35,0.4)", fontSize: 10 }}>▾</span>
+                  <span style={{ fontSize: 13 }}>{displayName}</span>
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ opacity: 0.4 }}>
+                    <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
                 </button>
-                <div className="absolute right-0 top-full mt-1 w-44 opacity-0 pointer-events-none group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all"
-                  style={{ background: "#0D1117", border: "1px solid rgba(245,166,35,0.12)", boxShadow: "0 12px 40px rgba(0,0,0,0.6)" }}>
+
+                <div style={{
+                  position: "absolute", right: 0, top: "calc(100% + 6px)", width: 180,
+                  background: "#fff", border: "1px solid rgba(26,20,16,0.08)",
+                  borderRadius: 12, boxShadow: "0 8px 32px rgba(26,20,16,0.1)",
+                  opacity: 0, pointerEvents: "none",
+                }} className="group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all">
                   {user && (
                     <Link href={`/profile/${(user as any).username ?? user.name?.toLowerCase().replace(/\s+/g, "-") ?? "me"}`}
-                      className="block px-4 py-3 text-xs font-mono tracking-wide transition-colors hover:bg-white/5"
-                      style={{ color: "rgba(255,255,255,0.5)", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                      style={{ display: "block", padding: "12px 16px", fontSize: 13, color: "rgba(26,20,16,0.6)", textDecoration: "none", borderBottom: "1px solid rgba(26,20,16,0.06)" }}>
                       Profile
                     </Link>
                   )}
                   <button onClick={() => signOut({ callbackUrl: "/login" })}
-                    className="w-full text-left px-4 py-3 text-xs font-mono tracking-wide transition-colors hover:bg-white/5"
-                    style={{ color: "rgba(232,113,42,0.7)" }}>
+                    style={{ width: "100%", textAlign: "left", padding: "12px 16px", fontSize: 13, color: "#C44E1A", background: "none", border: "none", cursor: "pointer" }}>
                     Sign out
                   </button>
                 </div>
               </div>
             </>
           ) : (
-            <Link href="/login"
-              className="px-5 py-1.5 text-xs font-mono tracking-widest uppercase transition-all hover:brightness-110"
-              style={{ background: "linear-gradient(135deg, #F5A623, #E8712A)", color: "#0D1117", fontWeight: 600 }}>
+            <Link href="/login" className="btn-primary" style={{ padding: "9px 22px" }}>
               Sign in
             </Link>
           )}

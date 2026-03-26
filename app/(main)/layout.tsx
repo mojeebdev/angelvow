@@ -3,9 +3,9 @@ import { Footer } from "@/components/layout/footer"
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
       <Navbar />
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-5xl">
+      <main style={{ flex: 1 }}>
         {children}
       </main>
       <Footer />

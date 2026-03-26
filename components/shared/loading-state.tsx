@@ -1,8 +1,18 @@
-export function LoadingState({ rows = 3 }: { rows?: number }) {
+interface LoadingStateProps {
+  rows?: number
+}
+
+export function LoadingState({ rows = 3 }: LoadingStateProps) {
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
       {[...Array(rows)].map((_, i) => (
-        <div key={i} className="h-20 rounded-2xl animate-pulse" style={{ background: "rgba(255,255,255,0.03)" }} />
+        <div key={i} style={{
+          height: 280,
+          borderRadius: 16,
+          background: "rgba(26,20,16,0.04)",
+          animation: "pulse 1.5s ease-in-out infinite",
+          animationDelay: `${i * 0.1}s`,
+        }} />
       ))}
     </div>
   )

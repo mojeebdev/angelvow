@@ -1,20 +1,21 @@
 import type { Metadata } from "next"
-import { Cormorant_Garamond, DM_Mono } from "next/font/google"
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google"
 import { WalletProvider } from "@/components/providers/wallet-provider"
 import { SessionProvider } from "next-auth/react"
 import "./globals.css"
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-cormorant",
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
   display: "swap",
 })
 
-const dmMono = DM_Mono({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-dm-mono",
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-jakarta",
   display: "swap",
 })
 
@@ -36,14 +37,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmMono.variable}`}>
-      <body className="bg-[#0D1117] text-[#F5F0E8] font-cormorant antialiased">
+    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+      <body>
         <SessionProvider>
           <WalletProvider>
             {children}

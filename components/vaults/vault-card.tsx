@@ -1,65 +1,80 @@
 import Link from "next/link"
-import { DistributionStatus } from "@/components/vaults/distribution-status"
 import type { Vault } from "@/types/vault"
 
 type VaultWithMeta = Vault & {
-  owner?: { name: string | null; username: string | null }
-  _count?: { wishes: number; members: number }
+  _count?: { members: number; wishes: number }
+  creator?: { name: string | null }
 }
 
 export function VaultCard({ vault }: { vault: VaultWithMeta }) {
   return (
-    <Link href={`/vaults/${vault.id}`} className="group block">
-      <article
-        className="flex flex-col h-full rounded-2xl p-6 gap-4 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl"
-        style={{
-          background: "linear-gradient(160deg, #111827 0%, #0D1117 100%)",
-          border: "1px solid rgba(245,166,35,0.1)",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.3)",
+    <Link href={`/vaults/${vault.id}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
+      <article style={{
+        background: "#fff",
+        border: "1px solid rgba(26,20,16,0.07)",
+        borderRadius: 16,
+        padding: 22,
+        height: "100%",
+        display: "flex", flexDirection: "column",
+        boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
+        transition: "transform 0.2s, box-shadow 0.2s",
+        cursor: "pointer",
+      }}
+        onMouseEnter={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
         }}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
-            style={{ background: "rgba(245,166,35,0.1)", color: "#F5A623" }}>⬡</div>
-          <DistributionStatus
-            distributed={vault.status === "CLOSED"}
-            expired={false}
-            daysLeft={null}
-          />
+        {/* Icon */}
+        <div style={{
+          width: 44, height: 44, borderRadius: 12,
+          background: "rgba(224,123,57,0.1)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          marginBottom: 14, fontSize: 20,
+        }}>
+          ⬡
         </div>
 
-        <div className="flex-1">
-          <h3 className="text-lg font-semibold leading-snug mb-2"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-            {vault.name}
-          </h3>
-          {vault.description && (
-            <p className="text-xs font-mono leading-relaxed line-clamp-2"
-              style={{ color: "rgba(255,255,255,0.4)" }}>
-              {vault.description}
-            </p>
+        <h2 style={{
+          fontFamily: "var(--font-playfair), serif",
+          fontSize: 18, fontWeight: 400, color: "#1A1410", marginBottom: 8,
+        }}>
+          {vault.name}
+        </h2>
+
+        {vault.description && (
+          <p style={{
+            fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
+            marginBottom: 16,
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}>
+            {vault.description}
+          </p>
+        )}
+
+        <div style={{
+          marginTop: "auto",
+          display: "flex", gap: 16,
+          paddingTop: 14, borderTop: "1px solid rgba(26,20,16,0.06)",
+          fontSize: 12, color: "rgba(26,20,16,0.4)",
+        }}>
+          <span>{vault._count?.members ?? 0} members</span>
+          <span>·</span>
+          <span>{vault._count?.wishes ?? 0} wishes</span>
+          {vault.creator?.name && (
+            <>
+              <span>·</span>
+              <span>by {vault.creator.name}</span>
+            </>
           )}
         </div>
-
-        <div className="grid grid-cols-2 gap-2 pt-3"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-          {[
-            { label: "Wishes", value: vault._count?.wishes ?? 0 },
-            { label: "Members", value: vault._count?.members ?? 0 },
-          ].map(({ label, value }) => (
-            <div key={label} className="text-center">
-              <p className="font-mono text-sm font-medium" style={{ color: "#F5A623" }}>{value}</p>
-              <p className="font-mono text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{label}</p>
-            </div>
-          ))}
-        </div>
-
-        {vault.contractAddress && (
-          <span className="text-[10px] font-mono tracking-widest uppercase px-2 py-1 rounded-full self-start"
-            style={{ background: "rgba(245,166,35,0.08)", color: "rgba(245,166,35,0.5)", border: "1px solid rgba(245,166,35,0.12)" }}>
-            On-chain ✓
-          </span>
-        )}
       </article>
     </Link>
   )

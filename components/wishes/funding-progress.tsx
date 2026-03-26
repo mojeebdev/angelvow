@@ -9,25 +9,23 @@ export function FundingProgress({ raised, goal, showLabel = true }: FundingProgr
   const almostFunded = pct >= 75
 
   return (
-    <div className="flex flex-col gap-2">
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {showLabel && (
-        <div className="flex justify-between items-baseline">
-          <span className="font-mono text-sm" style={{ color: "#F5A623" }}>
-            {Number(raised).toLocaleString()} USDC
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <span style={{ fontSize: 15, fontWeight: 600, color: almostFunded ? "#27AE60" : "#E07B39" }}>
+            ${Number(raised).toLocaleString()}
+            <span style={{ fontSize: 11, fontWeight: 400, marginLeft: 4, color: "rgba(26,20,16,0.35)" }}>USDC</span>
           </span>
-          <span className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
-            of {Number(goal).toLocaleString()} goal · {pct}%
+          <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
+            of ${Number(goal).toLocaleString()} · {pct}%
           </span>
         </div>
       )}
-      <div className="h-1.5 w-full rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-        <div className="h-full rounded-full transition-all duration-700"
-          style={{
-            width: `${pct}%`,
-            background: almostFunded
-              ? "linear-gradient(90deg, #F5A623, #E8712A)"
-              : "linear-gradient(90deg, rgba(245,166,35,0.5), rgba(245,166,35,0.8))",
-          }} />
+      <div className="progress-track">
+        <div
+          className={`progress-fill${almostFunded ? " funded" : ""}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   )

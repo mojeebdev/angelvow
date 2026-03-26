@@ -1,16 +1,16 @@
 "use client"
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { VaultCard } from "@/components/vaults/vault-card"
 
 type Vault = {
   id: string
   name: string
   description: string | null
-  isPublic: boolean
-  status: string
-  contractAddress: string | null
-  owner: { id: string; name: string | null; username: string | null }
-  _count: { wishes: number; members: number }
+  balance: string
+  isActive: boolean
+  creator: { name: string | null }
+  _count: { members: number; wishes: number }
 }
 
 export default function VaultsPage() {
@@ -19,100 +19,70 @@ export default function VaultsPage() {
 
   useEffect(() => {
     fetch("/api/vaults")
-      .then((r) => r.json())
-      .then((data) => setVaults(data.vaults ?? []))
+      .then(r => r.json())
+      .then(d => setVaults(d.vaults ?? []))
       .finally(() => setLoading(false))
   }, [])
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12">
-      <div className="mb-14">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="h-px flex-1" style={{ background: "rgba(245,166,35,0.15)" }} />
-          <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(245,166,35,0.5)" }}>
-            On-chain Pools
-          </span>
-          <div className="h-px flex-1" style={{ background: "rgba(245,166,35,0.15)" }} />
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div>
-            <h1 className="text-6xl sm:text-7xl font-light leading-none"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-              Vaults
-            </h1>
-            <p className="mt-3 font-mono text-xs" style={{ color: "rgba(255,255,255,0.3)", letterSpacing: "0.05em" }}>
-              Shared pools. Join one or create your own.
-            </p>
+    <div>
+      {/* Hero */}
+      <div style={{
+        background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
+        padding: "56px 28px 48px",
+      }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: "#E07B39", marginBottom: 14 }}>
+            Community Pools
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 20 }}>
+            <div>
+              <h1 style={{ fontFamily: "var(--font-playfair), serif", fontSize: "clamp(38px, 5vw, 56px)", fontWeight: 400, color: "#1A1410", marginBottom: 10 }}>
+                Vaults
+              </h1>
+              <p style={{ fontSize: 14, color: "rgba(26,20,16,0.5)" }}>
+                Pool funds together and fund wishes as a community.
+              </p>
+            </div>
+            <Link href="/vaults/create" className="btn-primary">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+              </svg>
+              Create Vault
+            </Link>
           </div>
-          <Link href="/vaults/create"
-            className="inline-flex items-center gap-2 px-6 py-3 text-xs font-mono tracking-widest uppercase transition-all hover:brightness-110 shrink-0"
-            style={{ background: "linear-gradient(135deg, #F5A623, #E8712A)", color: "#0D1117", fontWeight: 700 }}>
-            + Create Vault
-          </Link>
         </div>
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: "rgba(245,166,35,0.05)" }}>
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-48 animate-pulse" style={{ background: "#0D1117" }} />
-          ))}
-        </div>
-      ) : vaults.length === 0 ? (
-        <div className="py-32 text-center">
-          <p className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.2)", letterSpacing: "0.1em" }}>NO VAULTS YET</p>
-          <Link href="/vaults/create" className="inline-block mt-6 font-mono text-xs underline" style={{ color: "rgba(245,166,35,0.5)" }}>
-            Create the first →
-          </Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: "rgba(245,166,35,0.06)" }}>
-          {vaults.map((vault, i) => (
-            <Link href={`/vaults/${vault.id}`} key={vault.id} className="group block">
-              <article className="relative h-full flex flex-col p-6 gap-5 transition-all duration-200 group-hover:bg-white/[0.02]"
-                style={{ background: "#0D1117" }}>
-                <div className="absolute top-5 right-5 font-mono text-[10px]" style={{ color: "rgba(255,255,255,0.1)" }}>
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 flex items-center justify-center text-base shrink-0"
-                    style={{ border: "1px solid rgba(245,166,35,0.2)", color: "#F5A623" }}>⬡</div>
-                  {vault.contractAddress && (
-                    <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5"
-                      style={{ border: "1px solid rgba(245,166,35,0.15)", color: "rgba(245,166,35,0.5)" }}>
-                      On-chain
-                    </span>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-light leading-snug mb-2"
-                    style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-                    {vault.name}
-                  </h3>
-                  {vault.description && (
-                    <p className="text-xs font-mono leading-relaxed line-clamp-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                      {vault.description}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-6 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-                  {[
-                    { label: "Wishes", value: vault._count.wishes },
-                    { label: "Members", value: vault._count.members },
-                  ].map(({ label, value }) => (
-                    <div key={label}>
-                      <p className="font-mono text-base" style={{ color: "#F5A623" }}>{value}</p>
-                      <p className="font-mono text-[9px] tracking-widest uppercase mt-0.5" style={{ color: "rgba(255,255,255,0.2)" }}>{label}</p>
-                    </div>
-                  ))}
-                  <div className="ml-auto font-mono text-[10px] group-hover:text-[#F5A623] transition-colors"
-                    style={{ color: "rgba(255,255,255,0.2)" }}>→</div>
-                </div>
-              </article>
+      {/* Content */}
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
+        {loading ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
+            {[...Array(3)].map((_, i) => (
+              <div key={i} style={{ height: 200, borderRadius: 16, background: "rgba(26,20,16,0.04)", animation: "pulse 1.5s ease-in-out infinite" }} />
+            ))}
+          </div>
+        ) : vaults.length === 0 ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "80px 0", textAlign: "center" }}>
+            <div style={{
+              width: 64, height: 64, borderRadius: "50%",
+              border: "1.5px dashed rgba(224,123,57,0.3)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              marginBottom: 20, fontSize: 24,
+            }}>⬡</div>
+            <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 24, fontWeight: 400, color: "rgba(26,20,16,0.3)", marginBottom: 10 }}>
+              No vaults yet
+            </p>
+            <Link href="/vaults/create" style={{ fontSize: 13, fontWeight: 600, color: "#E07B39", textDecoration: "none" }}>
+              Create the first one →
             </Link>
-          ))}
-        </div>
-      )}
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
+            {vaults.map(v => <VaultCard key={v.id} vault={v} />)}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

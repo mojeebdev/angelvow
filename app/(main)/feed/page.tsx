@@ -34,83 +34,107 @@ function WishCard({ wish, index }: { wish: Wish; index: number }) {
   const almostFunded = progress >= 75
 
   return (
-    <Link href={`/wish/${wish.id}`} className="group block">
-      <article className="relative h-full flex flex-col transition-all duration-300 group-hover:-translate-y-0.5"
-        style={{
-          background: "#0D1117",
-          border: `1px solid ${wish.isUrgent ? "rgba(232,113,42,0.3)" : "rgba(245,166,35,0.08)"}`,
-          outline: wish.isUrgent ? "1px solid rgba(232,113,42,0.08)" : "none",
-          outlineOffset: "3px",
-        }}>
-        {/* Index number — mechanical touch */}
-        <div className="absolute top-5 right-5 font-mono text-[10px]" style={{ color: "rgba(255,255,255,0.12)", letterSpacing: "0.1em" }}>
-          {String(index + 1).padStart(2, "0")}
+    <Link href={`/wish/${wish.id}`} style={{ textDecoration: "none", display: "block" }}>
+      <article className={`fade-up fade-up-${Math.min(index + 1, 3)}`} style={{
+        background: "#fff",
+        border: "1px solid rgba(26,20,16,0.07)",
+        borderRadius: 16,
+        padding: 22,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        gap: 0,
+        boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
+        transition: "transform 0.2s, box-shadow 0.2s",
+        cursor: "pointer",
+      }}
+        onMouseEnter={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
+          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
+        }}
+      >
+        {/* Top row: avatar + badges */}
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
+              background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
+              color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 13, fontWeight: 700,
+            }}>
+              {wish.user.name?.[0]?.toUpperCase() ?? "?"}
+            </div>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: "#1A1410" }}>
+                {wish.user.name ?? "Anonymous"}
+              </div>
+              <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)" }}>
+                {wish._count.donations} donor{wish._count.donations !== 1 ? "s" : ""}
+              </div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
+            {wish.isUrgent && <span className="badge badge-urgent">Urgent</span>}
+            {almostFunded && !wish.isUrgent && <span className="badge badge-funded">Almost funded</span>}
+            {wish.vault && <span className="badge badge-vault">⬡ {wish.vault.name}</span>}
+          </div>
         </div>
 
-        <div className="flex flex-col flex-1 p-6 gap-5">
-          {/* Tags */}
-          <div className="flex items-center gap-2">
-            {wish.isUrgent && (
-              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5"
-                style={{ background: "rgba(232,113,42,0.1)", color: "#E8712A", border: "1px solid rgba(232,113,42,0.25)" }}>
-                Urgent
-              </span>
-            )}
-            {almostFunded && !wish.isUrgent && (
-              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5"
-                style={{ background: "rgba(245,166,35,0.08)", color: "rgba(245,166,35,0.7)", border: "1px solid rgba(245,166,35,0.2)" }}>
-                Almost funded
-              </span>
-            )}
-            {wish.vault && (
-              <span className="text-[9px] font-mono tracking-widest uppercase px-2 py-0.5"
-                style={{ background: "rgba(255,255,255,0.03)", color: "rgba(255,255,255,0.25)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                ⬡ {wish.vault.name}
-              </span>
-            )}
+        {/* Title */}
+        <h2 style={{
+          fontFamily: "var(--font-playfair), serif",
+          fontSize: 18, fontWeight: 400, lineHeight: 1.3,
+          color: "#1A1410", marginBottom: 8,
+        }}>
+          {wish.title}
+        </h2>
+
+        {/* Description */}
+        <p style={{
+          fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
+          marginBottom: 18,
+          display: "-webkit-box",
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+        }}>
+          {wish.description}
+        </p>
+
+        {/* Progress */}
+        <div style={{ marginTop: "auto" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
+            <span style={{ fontSize: 15, fontWeight: 600, color: almostFunded ? "#1F7A3A" : "#E07B39" }}>
+              ${Number(wish.raisedAmount).toLocaleString()}
+              <span style={{ fontSize: 10, fontWeight: 400, marginLeft: 3, color: "rgba(26,20,16,0.35)" }}>USDC</span>
+            </span>
+            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
+              of ${Number(wish.goalAmount).toLocaleString()}
+            </span>
           </div>
-
-          {/* Title */}
-          <h2 className="text-xl leading-snug font-light"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3", letterSpacing: "0.01em" }}>
-            {wish.title}
-          </h2>
-
-          {/* Description */}
-          <p className="text-xs font-mono leading-relaxed line-clamp-3" style={{ color: "rgba(255,255,255,0.35)" }}>
-            {wish.description}
-          </p>
-
-          {/* Progress */}
-          <div className="mt-auto flex flex-col gap-3 pt-4" style={{ borderTop: "1px solid rgba(255,255,255,0.04)" }}>
-            <div className="flex justify-between items-baseline">
-              <span className="font-mono text-sm" style={{ color: "#F5A623" }}>
-                {Number(wish.raisedAmount).toLocaleString()}
-                <span className="text-[10px] ml-1" style={{ color: "rgba(245,166,35,0.45)" }}>USDC</span>
+          <div className="progress-track" style={{ marginBottom: 10 }}>
+            <div className={`progress-fill${almostFunded ? " funded" : ""}`} style={{ width: `${progress}%` }} />
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>{progress}% funded</span>
+            {days !== null && (
+              <span style={{
+                fontSize: 11,
+                color: days <= 3 ? "#C44E1A" : "rgba(26,20,16,0.35)",
+                display: "flex", alignItems: "center", gap: 4,
+              }}>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <circle cx="5" cy="5" r="4" stroke="currentColor" strokeWidth="1"/>
+                  <path d="M5 3v2l1.5 1" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
+                </svg>
+                {days === 0 ? "Ends today" : `${days}d left`}
               </span>
-              <span className="font-mono text-[10px]" style={{ color: "rgba(255,255,255,0.25)" }}>
-                / {Number(wish.goalAmount).toLocaleString()} goal
-              </span>
-            </div>
-
-            {/* Progress bar — segmented mechanical style */}
-            <div className="flex gap-0.5 h-1">
-              {Array.from({ length: 20 }).map((_, i) => (
-                <div key={i} className="flex-1 h-full"
-                  style={{ background: (i / 20) * 100 < progress ? (almostFunded ? "#F5A623" : "rgba(245,166,35,0.5)") : "rgba(255,255,255,0.06)" }} />
-              ))}
-            </div>
-
-            <div className="flex justify-between items-center">
-              <span className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.25)" }}>
-                {wish.user.name ?? "Anonymous"} · {wish._count.donations} donors
-              </span>
-              {days !== null && (
-                <span className="text-[10px] font-mono" style={{ color: days <= 3 ? "#E8712A" : "rgba(255,255,255,0.25)" }}>
-                  {days === 0 ? "ends today" : `${days}d left`}
-                </span>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </article>
@@ -138,76 +162,156 @@ export default function FeedPage() {
   })
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12">
-      {/* Header */}
-      <div className="mb-14">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="h-px flex-1" style={{ background: "rgba(245,166,35,0.15)" }} />
-          <span className="font-mono text-[10px] tracking-widest uppercase" style={{ color: "rgba(245,166,35,0.5)" }}>
+    <div>
+      {/* Hero band */}
+      <div style={{
+        background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
+        padding: "56px 28px 48px",
+        position: "relative",
+        overflow: "hidden",
+      }}>
+        {/* Decorative circle */}
+        <div style={{
+          position: "absolute", right: -80, top: -80,
+          width: 380, height: 380, borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(224,123,57,0.1) 0%, transparent 70%)",
+          pointerEvents: "none",
+        }} />
+
+        <div style={{ maxWidth: 1100, margin: "0 auto", position: "relative" }}>
+          <div style={{
+            display: "inline-flex", alignItems: "center", gap: 8,
+            fontSize: 11, fontWeight: 600, letterSpacing: "0.16em",
+            textTransform: "uppercase", color: "#E07B39", marginBottom: 14,
+          }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#E07B39", display: "inline-block" }} />
             Active Wishes
-          </span>
-          <div className="h-px flex-1" style={{ background: "rgba(245,166,35,0.15)" }} />
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div>
-            <h1 className="text-6xl sm:text-7xl font-light leading-none tracking-tight"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-              The Feed
-            </h1>
-            <p className="mt-3 font-mono text-xs" style={{ color: "rgba(255,255,255,0.3)", letterSpacing: "0.05em" }}>
-              Real people. Real needs. Funded on-chain.
-            </p>
           </div>
-          <Link href="/wish/create"
-            className="inline-flex items-center gap-2 px-6 py-3 text-xs font-mono tracking-widest uppercase transition-all hover:brightness-110 active:scale-95 shrink-0"
-            style={{ background: "linear-gradient(135deg, #F5A623, #E8712A)", color: "#0D1117", fontWeight: 700 }}>
-            + Make a Wish
-          </Link>
+
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+            <div>
+              <h1 style={{
+                fontFamily: "var(--font-playfair), serif",
+                fontSize: "clamp(44px, 6vw, 64px)",
+                fontWeight: 400, lineHeight: 1.05,
+                color: "#1A1410", marginBottom: 12,
+              }}>
+                The Feed
+              </h1>
+              <p style={{ fontSize: 14, color: "rgba(26,20,16,0.5)", letterSpacing: "0.02em" }}>
+                Real people.&nbsp;&nbsp;Real needs.&nbsp;&nbsp;Funded on-chain.
+              </p>
+            </div>
+
+            <Link href="/wish/create" className="btn-primary" style={{ flexShrink: 0 }}>
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+              </svg>
+              Make a Wish
+            </Link>
+          </div>
+
+          {/* Stats */}
+          <div style={{
+            display: "flex", gap: 36, marginTop: 36,
+            paddingTop: 28, borderTop: "1px solid rgba(26,20,16,0.08)",
+            flexWrap: "wrap",
+          }}>
+            {[
+              { num: "2,400+", label: "Wishes made" },
+              { num: "$1.2M",  label: "Funded on-chain" },
+              { num: "140+",   label: "Countries" },
+            ].map((s, i) => (
+              <div key={i}>
+                <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410" }}>{s.num}</div>
+                <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)", letterSpacing: "0.06em", marginTop: 2 }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Filter bar */}
-      <div className="flex items-center gap-0 mb-10 overflow-x-auto"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        {FILTERS.map((f) => (
-          <button key={f} onClick={() => setFilter(f)}
-            className="px-5 py-3 text-[10px] font-mono tracking-widest uppercase whitespace-nowrap transition-all"
-            style={{
-              color: filter === f ? "#F5A623" : "rgba(255,255,255,0.3)",
-              borderBottom: filter === f ? "1px solid #F5A623" : "1px solid transparent",
-              marginBottom: "-1px",
-              background: "transparent",
-            }}>
-            {f}
-          </button>
-        ))}
-        <div className="ml-auto font-mono text-[10px] px-4 py-3" style={{ color: "rgba(255,255,255,0.2)" }}>
-          {filtered.length} wishes
+      <div style={{
+        borderBottom: "1px solid rgba(26,20,16,0.08)",
+        background: "#FBF7F2",
+        position: "sticky", top: 60, zIndex: 30,
+      }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 28px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", overflowX: "auto" }}>
+            {FILTERS.map((f) => (
+              <button key={f} onClick={() => setFilter(f)} style={{
+                padding: "15px 18px",
+                fontSize: 12, fontWeight: 500,
+                color: filter === f ? "#E07B39" : "rgba(26,20,16,0.4)",
+                borderBottom: filter === f ? "2px solid #E07B39" : "2px solid transparent",
+                marginBottom: -1,
+                background: "transparent", border: "none",
+                borderBottomStyle: "solid",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                transition: "color 0.15s",
+              }}>
+                {f}
+              </button>
+            ))}
+          </div>
+          <span style={{
+            fontSize: 11, fontWeight: 500,
+            padding: "4px 12px",
+            background: "rgba(26,20,16,0.05)",
+            borderRadius: 100,
+            color: "rgba(26,20,16,0.35)",
+            whiteSpace: "nowrap",
+          }}>
+            {filtered.length} wishes
+          </span>
         </div>
       </div>
 
-      {/* Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: "rgba(245,166,35,0.05)" }}>
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-72 animate-pulse" style={{ background: "#0D1117" }} />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="py-32 text-center">
-          <p className="font-mono text-xs" style={{ color: "rgba(255,255,255,0.2)", letterSpacing: "0.1em" }}>
-            NO WISHES YET
-          </p>
-          <Link href="/wish/create" className="inline-block mt-6 font-mono text-xs underline"
-            style={{ color: "rgba(245,166,35,0.5)" }}>
-            Be the first →
-          </Link>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ background: "rgba(245,166,35,0.06)" }}>
-          {filtered.map((wish, i) => <WishCard key={wish.id} wish={wish} index={i} />)}
-        </div>
-      )}
+      {/* Cards grid */}
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
+        {loading ? (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
+            {[...Array(6)].map((_, i) => (
+              <div key={i} style={{
+                height: 280, borderRadius: 16,
+                background: "rgba(26,20,16,0.04)",
+                animation: "pulse 1.5s ease-in-out infinite",
+              }} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "100px 0", textAlign: "center" }}>
+            <div style={{
+              width: 64, height: 64, borderRadius: "50%",
+              border: "1.5px dashed rgba(224,123,57,0.3)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              marginBottom: 20,
+            }}>
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <path d="M11 5v7m0 3v1M4 11a7 7 0 1 0 14 0A7 7 0 0 0 4 11Z" stroke="#E07B39" strokeWidth="1.2" strokeLinecap="round" opacity="0.5"/>
+              </svg>
+            </div>
+            <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "rgba(26,20,16,0.3)", marginBottom: 12 }}>
+              No wishes yet
+            </p>
+            <Link href="/wish/create" style={{
+              fontSize: 13, fontWeight: 600, color: "#E07B39",
+              textDecoration: "none", display: "flex", alignItems: "center", gap: 6,
+            }}>
+              Be the first
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </Link>
+          </div>
+        ) : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
+            {filtered.map((wish, i) => <WishCard key={wish.id} wish={wish} index={i} />)}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

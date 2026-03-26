@@ -1,36 +1,43 @@
-import Link from "next/link"
-
 interface PageHeaderProps {
   eyebrow?: string
   title: string
   description?: string
-  action?: { label: string; href: string }
+  action?: React.ReactNode
 }
 
 export function PageHeader({ eyebrow, title, description, action }: PageHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-      <div>
+    <div style={{
+      background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
+      padding: "52px 28px 44px",
+      marginBottom: 0,
+    }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         {eyebrow && (
-          <p className="font-mono text-xs tracking-widest uppercase mb-2" style={{ color: "rgba(245,166,35,0.6)" }}>
+          <p style={{
+            fontSize: 11, fontWeight: 600, letterSpacing: "0.18em",
+            textTransform: "uppercase", color: "#E07B39", marginBottom: 12,
+          }}>
             {eyebrow}
           </p>
         )}
-        <h1 className="text-4xl sm:text-5xl font-semibold leading-none"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>
-          {title}
-        </h1>
-        {description && (
-          <p className="mt-3 text-sm font-mono" style={{ color: "rgba(255,255,255,0.35)" }}>{description}</p>
-        )}
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 20 }}>
+          <div>
+            <h1 style={{
+              fontFamily: "var(--font-playfair), serif",
+              fontSize: "clamp(32px, 5vw, 48px)",
+              fontWeight: 400, lineHeight: 1.1,
+              color: "#1A1410",
+            }}>
+              {title}
+            </h1>
+            {description && (
+              <p style={{ marginTop: 10, fontSize: 14, color: "rgba(26,20,16,0.5)" }}>{description}</p>
+            )}
+          </div>
+          {action && <div>{action}</div>}
+        </div>
       </div>
-      {action && (
-        <Link href={action.href}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-mono tracking-wide transition-all hover:brightness-110 shrink-0"
-          style={{ background: "linear-gradient(135deg, #F5A623, #E8712A)", color: "#0D1117", fontWeight: 600 }}>
-          {action.label}
-        </Link>
-      )}
     </div>
   )
 }
