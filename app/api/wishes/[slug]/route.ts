@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 
+
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params
@@ -25,7 +26,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
       },
     })
 
-    if (!wish) return NextResponse.json({ message: "Wish not found" }, { status: 404 })
+    if (!wish) {
+      console.warn(`[GET] Wish not found for slug: ${slug}`)
+      return NextResponse.json({ message: "Wish not found" }, { status: 404 })
+    }
 
     
     const serializedWish = JSON.parse(
@@ -53,16 +57,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ sl
     if (description) updateData.description = description
     if (imageUrl) updateData.imageUrl = imageUrl
     if (status) updateData.status = status
-    if (onChainId) updateData.onChainId = BigInt(onChainId) 
+    if (onChainId !== undefined) updateData.onChainId = BigInt(onChainId) 
 
-    const wish = await prisma.wish.update({
+    const updatedWish = await prisma.wish.update({
       where: { slug }, 
       data: updateData,
     })
 
-   
     const serializedWish = JSON.parse(
-      JSON.stringify(wish, (key, value) =>
+      JSON.stringify(updatedWish, (key, value) =>
         typeof value === "bigint" ? value.toString() : value
       )
     )
