@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google"
 import { WalletProvider } from "@/components/providers/wallet-provider"
 import { SessionProvider } from "next-auth/react"
+import { Navbar } from "@/components/layout/navbar"
+import { Footer } from "@/components/layout/footer"
 import "./globals.css"
 
 const playfair = Playfair_Display({
@@ -109,7 +111,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SessionProvider>
           <WalletProvider>
-            {children}
+            <Navbar />
+            <main>{children}</main>
+            <Footer />
           </WalletProvider>
         </SessionProvider>
       </body>
