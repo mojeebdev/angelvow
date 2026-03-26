@@ -2,15 +2,16 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
+import { sendWishPublishedEmail } from "@/lib/email"
 
 function slugify(text: string) {
   return text
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-')
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
 }
 
 export async function GET() {
@@ -20,15 +21,15 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
       include: {
         user: {
-          select: { id: true, name: true, image: true, username: true }
+          select: { id: true, name: true, image: true, username: true },
         },
         vault: {
-          select: { id: true, name: true }
+          select: { id: true, name: true },
         },
         _count: {
-          select: { donations: true }
-        }
-      }
+          select: { donations: true },
+        },
+      },
     })
 
     const totalRaised = wishes.reduce((acc, w) => acc + Number(w.raisedAmount), 0)
@@ -38,7 +39,7 @@ export async function GET() {
       stats: {
         totalWishes: wishes.length,
         totalRaised,
-      }
+      },
     })
   } catch (err) {
     console.error("[GET /api/wishes]", err)
@@ -75,9 +76,30 @@ export async function POST(req: NextRequest) {
         imageUrl,
         userId: session.user.id,
         vaultId: vaultId || null,
-        status: "ACTIVE"
+        status: "ACTIVE",
       },
     })
+
+    
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { email: true, name: true },
+      })
+
+      if (user?.email) {
+        await sendWishPublishedEmail({
+          to: user.email,
+          name: user.name ?? "there",
+          wishTitle: wish.title,
+          wishSlug: wish.slug,
+          goalAmount: wish.goalAmount.toString(),
+        })
+      }
+    } catch (emailErr) {
+      
+      console.error("[POST /api/wishes] Email error:", emailErr)
+    }
 
     return NextResponse.json({ wish }, { status: 201 })
   } catch (err) {

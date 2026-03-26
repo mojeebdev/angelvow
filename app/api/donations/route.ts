@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
+import { sendDonationReceivedEmail } from "@/lib/email"
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,22 +10,35 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const { wishId, amount, message, anonymous, donorWallet, txHash } = body
 
-    // 1. Validations
-    if (!wishId) return NextResponse.json({ message: "wishId is required" }, { status: 400 })
     
+    if (!wishId) {
+      return NextResponse.json({ message: "wishId is required" }, { status: 400 })
+    }
+
     const donationAmount = new Prisma.Decimal(amount || 0)
     if (donationAmount.lte(0)) {
       return NextResponse.json({ message: "Valid amount is required" }, { status: 400 })
     }
 
-    // 2. Verify Wish exists and is still open
-    const wish = await prisma.wish.findUnique({ where: { id: wishId } })
-    if (!wish) return NextResponse.json({ message: "Wish not found" }, { status: 404 })
+
+    const wish = await prisma.wish.findUnique({
+      where: { id: wishId },
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+      },
+    })
+
+    if (!wish) {
+      return NextResponse.json({ message: "Wish not found" }, { status: 404 })
+    }
     if (wish.status !== "ACTIVE") {
-      return NextResponse.json({ message: "This wish is no longer accepting donations" }, { status: 400 })
+      return NextResponse.json(
+        { message: "This wish is no longer accepting donations" },
+        { status: 400 }
+      )
     }
 
-    // 3. Atomic Transaction: Record donation and update wish total
+   
     const [donation, updatedWish] = await prisma.$transaction([
       prisma.donation.create({
         data: {
@@ -42,20 +56,44 @@ export async function POST(req: NextRequest) {
       }),
     ])
 
-    // 4. Auto-update status if goal is reached
-    if (updatedWish.raisedAmount.gte(updatedWish.goalAmount)) {
+  
+    const isFunded = updatedWish.raisedAmount.gte(updatedWish.goalAmount)
+    if (isFunded) {
       await prisma.wish.update({
         where: { id: wishId },
         data: { status: "FUNDED" },
       })
     }
 
-    return NextResponse.json({ 
-      id: donation.id, 
-      txHash: donation.txHash,
-      status: updatedWish.raisedAmount.gte(updatedWish.goalAmount) ? "FUNDED" : "ACTIVE"
-    }, { status: 201 })
+    
+    try {
+      if (wish.user?.email) {
+        await sendDonationReceivedEmail({
+          to: wish.user.email,
+          name: wish.user.name ?? "there",
+          wishTitle: wish.title,
+          wishSlug: wish.slug,
+          donationAmount: donationAmount.toString(),
+          donorWallet: donorWallet ?? null,
+          message: message?.trim() ?? null,
+          raisedAmount: updatedWish.raisedAmount.toString(),
+          goalAmount: updatedWish.goalAmount.toString(),
+        })
+      }
+    } catch (emailErr) {
+      // Non-blocking — log but don't fail the request
+      console.error("[POST /api/donations] Email error:", emailErr)
+    }
 
+    return NextResponse.json(
+      {
+        id: donation.id,
+        txHash: donation.txHash,
+        raisedAmount: updatedWish.raisedAmount.toString(),
+        status: isFunded ? "FUNDED" : "ACTIVE",
+      },
+      { status: 201 }
+    )
   } catch (err) {
     console.error("[POST /api/donations]", err)
     return NextResponse.json({ message: "Failed to record donation" }, { status: 500 })

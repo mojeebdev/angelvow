@@ -29,6 +29,7 @@
     "prisma": "^7.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "resend": "^6.9.4",
     "tailwind-merge": "^3.5.0",
     "viem": "^2.47.6",
     "wagmi": "^3.5.0"
