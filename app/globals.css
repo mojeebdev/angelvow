@@ -147,3 +147,21 @@ body {
 .fade-up-1 { animation-delay: 0.05s; }
 .fade-up-2 { animation-delay: 0.10s; }
 .fade-up-3 { animation-delay: 0.15s; }
+
+/* Hover cards — avoids onMouseEnter in server components */
+.hover-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(26,20,16,0.1) !important;
+}
+
+/* Hover cards — avoids onMouseEnter in server components */
+.hover-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(26,20,16,0.1) !important;
+}

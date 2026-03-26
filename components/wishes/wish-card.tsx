@@ -15,7 +15,7 @@ export function WishCard({ wish }: { wish: WishWithMeta }) {
 
   return (
     <Link href={`/wish/${wish.id}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
-      <article style={{
+      <article className="hover-card" style={{
         background: "#fff",
         border: "1px solid rgba(26,20,16,0.07)",
         borderRadius: 16,
@@ -27,14 +27,6 @@ export function WishCard({ wish }: { wish: WishWithMeta }) {
         transition: "transform 0.2s, box-shadow 0.2s",
         cursor: "pointer",
       }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
-        }}
       >
         {/* Top: avatar + badges */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>

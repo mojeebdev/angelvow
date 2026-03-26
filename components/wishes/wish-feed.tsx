@@ -81,7 +81,7 @@ export function WishFeed() {
         const almostFunded = p >= 75
         return (
           <Link key={w.id} href={`/wish/${w.id}`} style={{ textDecoration: "none", display: "block" }}>
-            <article style={{
+            <article className="hover-card" style={{
               background: "#fff",
               border: `1px solid ${w.isUrgent ? "rgba(196,78,26,0.2)" : "rgba(26,20,16,0.07)"}`,
               borderRadius: 16,
@@ -91,14 +91,6 @@ export function WishFeed() {
               transition: "transform 0.2s, box-shadow 0.2s",
               cursor: "pointer",
             }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
-                ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
-                ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
-              }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
                 <div style={{

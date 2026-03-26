@@ -14,10 +14,15 @@ export function Footer() {
       background: "#FBF7F2",
       padding: "40px 28px",
     }}>
+      <style>{`
+        .footer-link { font-size: 13px; color: rgba(26,20,16,0.45); text-decoration: none; transition: color 0.15s; }
+        .footer-link:hover { color: #1A1410; }
+        .footer-img { opacity: 0.5; transition: opacity 0.15s; }
+        .footer-img:hover { opacity: 1; }
+      `}</style>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
 
-          {/* Brand */}
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <Link href="/feed" style={{
               fontFamily: "var(--font-playfair), serif",
@@ -30,25 +35,18 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Links */}
           <div style={{ display: "flex", alignItems: "center", gap: 28, flexWrap: "wrap" }}>
             {FOOTER_LINKS.map(({ href, label }) => (
-              <Link key={href} href={href} style={{
-                fontSize: 13, color: "rgba(26,20,16,0.45)", textDecoration: "none",
-                transition: "color 0.15s",
-              }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#1A1410")}
-              onMouseLeave={e => (e.currentTarget.style.color = "rgba(26,20,16,0.45)")}>
+              <Link key={href} href={href} className="footer-link">
                 {label}
               </Link>
             ))}
           </div>
 
-          {/* Powered by */}
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <span style={{ fontSize: 11, color: "rgba(26,20,16,0.25)" }}>Powered by</span>
-              <Image src="/base-logo.png" alt="Base" width={18} height={18} style={{ opacity: 0.5 }} />
+              <Image src="/base-logo.png" alt="Base" width={18} height={18} className="footer-img" />
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <span style={{ fontSize: 11, color: "rgba(26,20,16,0.25)" }}>Built by</span>
@@ -56,7 +54,8 @@ export function Footer() {
                 <Image
                   src="https://blindspotlab.xyz/logo.png"
                   alt="BlindspotLab" width={18} height={18}
-                  style={{ opacity: 0.5, borderRadius: "50%", transition: "opacity 0.15s" }}
+                  className="footer-img"
+                  style={{ borderRadius: "50%" }}
                 />
               </Link>
             </div>
