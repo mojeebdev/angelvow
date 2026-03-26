@@ -3,14 +3,21 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { VaultCard } from "@/components/vaults/vault-card"
 
+// Updated to match your Prisma Schema perfectly
 type Vault = {
   id: string
   name: string
   description: string | null
-  balance: string
-  isActive: boolean
-  creator: { name: string | null }
+  imageUrl: string | null
+  isPublic: boolean
+  status: "ACTIVE" | "CLOSED" | "DISTRIBUTING"
+  contractAddress: string | null
+  chainId: number | null
+  ownerId: string
+  owner: { name: string | null } // Matches Prisma relation
   _count: { members: number; wishes: number }
+  createdAt: string
+  updatedAt: string
 }
 
 export default function VaultsPage() {
@@ -21,6 +28,7 @@ export default function VaultsPage() {
     fetch("/api/vaults")
       .then(r => r.json())
       .then(d => setVaults(d.vaults ?? []))
+      .catch(err => console.error("Error fetching vaults:", err))
       .finally(() => setLoading(false))
   }, [])
 

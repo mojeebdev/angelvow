@@ -1,9 +1,14 @@
 import Link from "next/link"
-import type { Vault } from "@/types/vault"
-
-type VaultWithMeta = Vault & {
+type VaultWithMeta = {
+  id: string
+  name: string
+  description?: string | null
+  owner?: { name: string | null } 
   _count?: { members: number; wishes: number }
-  creator?: { name: string | null }
+  imageUrl?: string | null
+  isPublic?: boolean
+  status?: string
+  contractAddress?: string | null
 }
 
 export function VaultCard({ vault }: { vault: VaultWithMeta }) {
@@ -60,10 +65,11 @@ export function VaultCard({ vault }: { vault: VaultWithMeta }) {
           <span>{vault._count?.members ?? 0} members</span>
           <span>·</span>
           <span>{vault._count?.wishes ?? 0} wishes</span>
-          {vault.creator?.name && (
+          {/* Changed vault.creator to vault.owner */}
+          {vault.owner?.name && (
             <>
               <span>·</span>
-              <span>by {vault.creator.name}</span>
+              <span>by {vault.owner.name}</span>
             </>
           )}
         </div>
