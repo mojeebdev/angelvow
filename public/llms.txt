@@ -1,0 +1,43 @@
+# AngelVow — llms.txt
+# https://llms.txt specification: https://llmstxt.org
+
+> AngelVow is an on-chain crowdfunding platform where people make wishes and angels fulfill them with USDC on Base Mainnet. No middlemen, no platform fees taken from donations, transparent on-chain settlement.
+
+## What is AngelVow?
+
+AngelVow is a Web3 giving platform built on Base (an Ethereum L2). Users sign in with Google or GitHub, make a "wish" (a fundraising goal denominated in USDC), and donors fulfill wishes by sending USDC directly through a smart contract. Funds are held in escrow and released when the goal is met or refunded if it expires.
+
+## Core Concepts
+
+- **Wish**: A fundraising request with a title, description, goal amount (USDC), and optional deadline
+- **Vault**: A community pool where members contribute USDC together to fund wishes collectively
+- **Angel**: A donor who fulfills wishes
+- **Base**: The blockchain network AngelVow operates on (Base Mainnet, Chain ID 8453)
+- **USDC**: The stablecoin used for all transactions (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 on Base)
+
+## Smart Contracts (Base Mainnet)
+
+- AngelVow Wish Contract: 0x455be8d21fC1aFa0D6114996f04cc513E4d96aB3
+- AngelVow Vault Contract: 0xEe9Fcf80145c6b7728442aF5a6A5332f56e20deD
+- USDC (Base): 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+
+## Key Pages
+
+- Feed: https://angelvow.xyz/feed — Browse all active wishes
+- Vaults: https://angelvow.xyz/vaults — Browse community vaults
+- Make a Wish: https://angelvow.xyz/wish/create — Create a new wish
+- FAQ: https://angelvow.xyz/faq — Common questions answered
+- About: https://angelvow.xyz/about — Platform overview
+
+## Tech Stack
+
+- Frontend: Next.js 15, TypeScript, Tailwind CSS
+- Auth: NextAuth v5 (Google, GitHub)
+- Blockchain: wagmi, viem, Base Mainnet
+- Database: PostgreSQL via Prisma
+- Payments: USDC on Base via custom Solidity contracts
+
+## Contact & Links
+
+- Website: https://angelvow.xyz
+- Built by: BlindspotLab (https://blindspotlab.xyz)
