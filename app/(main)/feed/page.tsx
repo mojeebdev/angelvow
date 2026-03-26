@@ -5,6 +5,7 @@ import { WishCard } from "@/components/wishes/wish-card"
 
 type Wish = {
   id: string
+  slug: string 
   title: string
   description: string
   goalAmount: string
@@ -47,6 +48,7 @@ export default function FeedPage() {
         setWishes(data.wishes ?? [])
         if (data.stats) setStats(data.stats)
       })
+      .catch(err => console.error("Feed error:", err))
       .finally(() => setLoading(false))
   }, [])
 
@@ -59,6 +61,7 @@ export default function FeedPage() {
 
   return (
     <div>
+      {/* Hero Section */}
       <div style={{
         background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
         padding: "56px 28px 48px",
@@ -113,7 +116,7 @@ export default function FeedPage() {
             {[
               { num: loading ? "—" : `${stats.totalWishes.toLocaleString()}`, label: "Wishes made" },
               { num: loading ? "—" : formatRaised(stats.totalRaised), label: "Funded on-chain" },
-              { num: loading ? "—" : `${wishes.reduce((acc, w) => acc + w._count.donations, 0)}`, label: "Total donations" },
+              { num: loading ? "—" : `${wishes.reduce((acc, w) => acc + (w._count?.donations ?? 0), 0)}`, label: "Total donations" },
             ].map((s, i) => (
               <div key={i}>
                 <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410" }}>
@@ -128,6 +131,7 @@ export default function FeedPage() {
         </div>
       </div>
 
+      {/* Sticky Filter Bar */}
       <div style={{
         borderBottom: "1px solid rgba(26,20,16,0.08)",
         background: "#FBF7F2",
@@ -165,6 +169,7 @@ export default function FeedPage() {
         </div>
       </div>
 
+      {/* Grid Content */}
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
         {loading ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
@@ -203,10 +208,23 @@ export default function FeedPage() {
           </div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
-            {filtered.map((wish, i) => <WishCard key={wish.id} wish={wish} index={i} />)}
+            {filtered.map((wish, i) => (
+              <WishCard 
+                key={wish.id} 
+                wish={wish} 
+                index={i} 
+              />
+            ))}
           </div>
         )}
       </div>
+
+      <style jsx global>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+      `}</style>
     </div>
   )
 }
