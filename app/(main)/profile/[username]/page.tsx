@@ -1,6 +1,6 @@
 "use client"
 import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils/format"
@@ -23,31 +23,40 @@ function pct(raised: string, goal: string) {
 
 export default function ProfilePage() {
   const params = useParams()
+  const router = useRouter()
   const slug = params.username as string
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
-    // Try username first, fall back to id lookup
+    // Try username first
     fetch(`/api/users?username=${slug}`)
-      .then((r) => r.json())
-      .then((data) => {
+      .then(r => r.json())
+      .then(data => {
         if (data.user) {
           setProfile(data.user)
         } else {
-          // Fallback: treat slug as id
+          // Try by ID
           return fetch(`/api/users?id=${slug}`)
             .then(r => r.json())
             .then(d => {
-              if (d.user) setProfile(d.user)
-              else setNotFound(true)
+              if (d.user) {
+                // If user has a username, redirect to clean URL
+                if (d.user.username) {
+                  router.replace(`/profile/${d.user.username}`)
+                } else {
+                  setProfile(d.user)
+                }
+              } else {
+                setNotFound(true)
+              }
             })
         }
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false))
-  }, [slug])
+  }, [slug, router])
 
   if (loading) return (
     <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 28px" }}>
@@ -71,10 +80,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <div style={{
-        background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
-        padding: "52px 28px 44px",
-      }}>
+      <div style={{ background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)", padding: "52px 28px 44px" }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             {profile.image ? (
@@ -120,10 +126,7 @@ export default function ProfilePage() {
             { label: "Raised", value: `$${totalRaised.toLocaleString()}` },
             { label: "Donated", value: `$${totalDonated.toLocaleString()}` },
           ].map(({ label, value }, i) => (
-            <div key={label} style={{
-              padding: "20px 16px", textAlign: "center",
-              borderRight: i < 2 ? "1px solid rgba(26,20,16,0.07)" : "none",
-            }}>
+            <div key={label} style={{ padding: "20px 16px", textAlign: "center", borderRight: i < 2 ? "1px solid rgba(26,20,16,0.07)" : "none" }}>
               <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 400, color: "#E07B39" }}>{value}</p>
               <p style={{ fontSize: 11, color: "rgba(26,20,16,0.4)", marginTop: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>{label}</p>
             </div>
@@ -139,7 +142,7 @@ export default function ProfilePage() {
               {profile.wishes.map((w) => (
                 <Link key={w.id} href={`/wish/${w.id}`} style={{ display: "block", padding: "16px 18px", background: "#fff", borderRadius: 12, textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
-                    <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 15, fontWeight: 400, color: "#1A1410" }}>{w.title}</span>
+                    <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 15, color: "#1A1410" }}>{w.title}</span>
                     {w.isUrgent && <span className="badge badge-urgent" style={{ flexShrink: 0 }}>Urgent</span>}
                   </div>
                   <div className="progress-track" style={{ marginBottom: 6 }}>
@@ -183,7 +186,7 @@ export default function ProfilePage() {
               {profile.vaults.map((v) => (
                 <Link key={v.id} href={`/vaults/${v.id}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#fff", borderRadius: 12, textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 18, color: "rgba(224,123,57,0.5)" }}>⬡</span>
+                    <span style={{ fontSize: 18, color: "rgba(224,123,57,0.5)" }}>&#x2B21;</span>
                     <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 14, color: "#1A1410" }}>{v.name}</span>
                   </div>
                   <span style={{ fontSize: 11, color: "rgba(26,20,16,0.4)" }}>{v._count.members} members</span>
