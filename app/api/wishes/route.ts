@@ -3,30 +3,43 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
 
-
 function slugify(text: string) {
   return text
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')     
-    .replace(/[^\w-]+/g, '')  
-    .replace(/--+/g, '-')     
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-')
 }
 
 export async function GET() {
   try {
     const wishes = await prisma.wish.findMany({
-      where: { status: "ACTIVE" }, 
+      where: { status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
       include: {
         user: {
-          select: { name: true, image: true, username: true }
+          select: { id: true, name: true, image: true, username: true }
+        },
+        vault: {
+          select: { id: true, name: true }
+        },
+        _count: {
+          select: { donations: true }
         }
       }
     })
-    
-    return NextResponse.json({ wishes })
+
+    const totalRaised = wishes.reduce((acc, w) => acc + Number(w.raisedAmount), 0)
+
+    return NextResponse.json({
+      wishes,
+      stats: {
+        totalWishes: wishes.length,
+        totalRaised,
+      }
+    })
   } catch (err) {
     console.error("[GET /api/wishes]", err)
     return NextResponse.json({ message: "Failed to fetch wishes" }, { status: 500 })
@@ -47,7 +60,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "Title is required" }, { status: 400 })
     }
 
-    // Generate unique slug for the wish
     const baseSlug = slugify(title)
     const uniqueSuffix = Math.random().toString(36).substring(2, 7)
     const slug = `${baseSlug}-${uniqueSuffix}`
@@ -55,9 +67,9 @@ export async function POST(req: NextRequest) {
     const wish = await prisma.wish.create({
       data: {
         title: title.trim(),
-        slug, // Save the generated slug
+        slug,
         description: description?.trim() || "",
-        goalAmount: new Prisma.Decimal(goalAmount), 
+        goalAmount: new Prisma.Decimal(goalAmount),
         deadline: deadline ? new Date(deadline) : null,
         isUrgent: !!isUrgent,
         imageUrl,
