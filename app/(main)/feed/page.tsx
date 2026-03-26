@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import Link from "next/link"
+import { WishCard } from "@/components/wishes/wish-card"
 
 type Wish = {
   id: string
@@ -16,141 +17,36 @@ type Wish = {
   _count: { donations: number }
 }
 
+type Stats = {
+  totalWishes: number
+  totalRaised: number
+}
+
 const FILTERS = ["All", "Urgent", "Almost Funded", "Newest"]
 
 function pct(raised: string, goal: string) {
   return Math.min(Math.round((Number(raised) / Number(goal)) * 100), 100)
 }
 
-function daysLeft(deadline: string | null) {
-  if (!deadline) return null
-  const diff = new Date(deadline).getTime() - Date.now()
-  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
-}
-
-function WishCard({ wish, index }: { wish: Wish; index: number }) {
-  const progress = pct(wish.raisedAmount, wish.goalAmount)
-  const days = daysLeft(wish.deadline)
-  const almostFunded = progress >= 75
-
-  return (
-    <Link href={`/wish/${wish.id}`} style={{ textDecoration: "none", display: "block" }}>
-      <article className={`fade-up fade-up-${Math.min(index + 1, 3)}`} style={{
-        background: "#fff",
-        border: "1px solid rgba(26,20,16,0.07)",
-        borderRadius: 16,
-        padding: 22,
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        gap: 0,
-        boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
-        transition: "transform 0.2s, box-shadow 0.2s",
-        cursor: "pointer",
-      }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
-        }}
-      >
-        {/* Top row: avatar + badges */}
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
-              background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
-              color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 13, fontWeight: 700,
-            }}>
-              {wish.user.name?.[0]?.toUpperCase() ?? "?"}
-            </div>
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: "#1A1410" }}>
-                {wish.user.name ?? "Anonymous"}
-              </div>
-              <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)" }}>
-                {wish._count.donations} donor{wish._count.donations !== 1 ? "s" : ""}
-              </div>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {wish.isUrgent && <span className="badge badge-urgent">Urgent</span>}
-            {almostFunded && !wish.isUrgent && <span className="badge badge-funded">Almost funded</span>}
-            {wish.vault && <span className="badge badge-vault">⬡ {wish.vault.name}</span>}
-          </div>
-        </div>
-
-        {/* Title */}
-        <h2 style={{
-          fontFamily: "var(--font-playfair), serif",
-          fontSize: 18, fontWeight: 400, lineHeight: 1.3,
-          color: "#1A1410", marginBottom: 8,
-        }}>
-          {wish.title}
-        </h2>
-
-        {/* Description */}
-        <p style={{
-          fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
-          marginBottom: 18,
-          display: "-webkit-box",
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-        }}>
-          {wish.description}
-        </p>
-
-        {/* Progress */}
-        <div style={{ marginTop: "auto" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, color: almostFunded ? "#1F7A3A" : "#E07B39" }}>
-              ${Number(wish.raisedAmount).toLocaleString()}
-              <span style={{ fontSize: 10, fontWeight: 400, marginLeft: 3, color: "rgba(26,20,16,0.35)" }}>USDC</span>
-            </span>
-            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
-              of ${Number(wish.goalAmount).toLocaleString()}
-            </span>
-          </div>
-          <div className="progress-track" style={{ marginBottom: 10 }}>
-            <div className={`progress-fill${almostFunded ? " funded" : ""}`} style={{ width: `${progress}%` }} />
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>{progress}% funded</span>
-            {days !== null && (
-              <span style={{
-                fontSize: 11,
-                color: days <= 3 ? "#C44E1A" : "rgba(26,20,16,0.35)",
-                display: "flex", alignItems: "center", gap: 4,
-              }}>
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                  <circle cx="5" cy="5" r="4" stroke="currentColor" strokeWidth="1"/>
-                  <path d="M5 3v2l1.5 1" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
-                </svg>
-                {days === 0 ? "Ends today" : `${days}d left`}
-              </span>
-            )}
-          </div>
-        </div>
-      </article>
-    </Link>
-  )
+function formatRaised(amount: number) {
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(1)}M`
+  if (amount >= 1_000) return `$${(amount / 1_000).toFixed(1)}K`
+  return `$${amount.toLocaleString()}`
 }
 
 export default function FeedPage() {
   const [wishes, setWishes] = useState<Wish[]>([])
+  const [stats, setStats] = useState<Stats>({ totalWishes: 0, totalRaised: 0 })
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState("All")
 
   useEffect(() => {
     fetch("/api/wishes")
-      .then((r) => r.json())
-      .then((data) => setWishes(data.wishes ?? []))
+      .then(r => r.json())
+      .then(data => {
+        setWishes(data.wishes ?? [])
+        if (data.stats) setStats(data.stats)
+      })
       .finally(() => setLoading(false))
   }, [])
 
@@ -163,14 +59,12 @@ export default function FeedPage() {
 
   return (
     <div>
-      {/* Hero band */}
       <div style={{
         background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
         padding: "56px 28px 48px",
         position: "relative",
         overflow: "hidden",
       }}>
-        {/* Decorative circle */}
         <div style={{
           position: "absolute", right: -80, top: -80,
           width: 380, height: 380, borderRadius: "50%",
@@ -211,27 +105,29 @@ export default function FeedPage() {
             </Link>
           </div>
 
-          {/* Stats */}
           <div style={{
             display: "flex", gap: 36, marginTop: 36,
             paddingTop: 28, borderTop: "1px solid rgba(26,20,16,0.08)",
             flexWrap: "wrap",
           }}>
             {[
-              { num: "2,400+", label: "Wishes made" },
-              { num: "$1.2M",  label: "Funded on-chain" },
-              { num: "140+",   label: "Countries" },
+              { num: loading ? "—" : `${stats.totalWishes.toLocaleString()}`, label: "Wishes made" },
+              { num: loading ? "—" : formatRaised(stats.totalRaised), label: "Funded on-chain" },
+              { num: loading ? "—" : `${wishes.reduce((acc, w) => acc + w._count.donations, 0)}`, label: "Total donations" },
             ].map((s, i) => (
               <div key={i}>
-                <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410" }}>{s.num}</div>
-                <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)", letterSpacing: "0.06em", marginTop: 2 }}>{s.label}</div>
+                <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410" }}>
+                  {s.num}
+                </div>
+                <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)", letterSpacing: "0.06em", marginTop: 2 }}>
+                  {s.label}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Filter bar */}
       <div style={{
         borderBottom: "1px solid rgba(26,20,16,0.08)",
         background: "#FBF7F2",
@@ -244,10 +140,10 @@ export default function FeedPage() {
                 padding: "15px 18px",
                 fontSize: 12, fontWeight: 500,
                 color: filter === f ? "#E07B39" : "rgba(26,20,16,0.4)",
+                background: "transparent",
+                border: "none",
                 borderBottom: filter === f ? "2px solid #E07B39" : "2px solid transparent",
                 marginBottom: -1,
-                background: "transparent", border: "none",
-                borderBottomStyle: "solid",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
                 transition: "color 0.15s",
@@ -269,7 +165,6 @@ export default function FeedPage() {
         </div>
       </div>
 
-      {/* Cards grid */}
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
         {loading ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
