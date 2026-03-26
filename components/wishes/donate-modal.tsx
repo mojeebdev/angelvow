@@ -32,21 +32,26 @@ export function DonateModal({ wish, onClose, onSuccess }: DonateModalProps) {
     setError(null)
     try {
       setStep("approving")
+      // Step 1: On-chain transaction using the numeric onChainId
       const { donateTx } = await donate(BigInt((wish as any).onChainId ?? 1), amount)
+      
       setStep("recording")
 
-      await fetch("/api/donations", {
+      // Step 2: Record in database using the internal UUID (wish.id)
+      const res = await fetch("/api/donations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           wishId: wish.id,
           amount,
-          message,
+          message: message.trim(),
           anonymous,
           donorWallet: address,
           txHash: donateTx,
         }),
       })
+
+      if (!res.ok) throw new Error("Failed to record donation on server")
 
       setTxHash(donateTx)
       setStep("idle")
@@ -64,7 +69,7 @@ export function DonateModal({ wish, onClose, onSuccess }: DonateModalProps) {
     return `Donate ${amount ? `${amount} USDC` : ""} →`
   }
 
-  const inputStyle = {
+  const inputStyle: React.CSSProperties = {
     background: "rgba(255,255,255,0.03)",
     border: "1px solid rgba(245,166,35,0.15)",
     borderRadius: "10px",

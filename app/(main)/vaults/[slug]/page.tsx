@@ -1,17 +1,23 @@
 "use client"
 
-"use client"
-
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import { useAccount } from "wagmi"
-import { useJoinVault, useDistributeVault, useVaultRefund, useVaultOnChain, useIsMember, useIsWinner, useVaultWinners } from "@/hooks/use-vault-contract"
-import { formatDate } from "@/lib/utils/format"
+import { 
+  useJoinVault, 
+  useDistributeVault, 
+  useVaultRefund, 
+  useVaultOnChain, 
+  useIsMember, 
+  useIsWinner, 
+  useVaultWinners 
+} from "@/hooks/use-vault-contract"
 import { formatAddress } from "@/lib/utils/format"
 
 type VaultDetail = {
   id: string
+  slug: string // Added slug to type
   name: string
   description: string | null
   isPublic: boolean
@@ -30,15 +36,14 @@ function daysLeft(deadline: number) {
 
 export default function VaultDetailPage() {
   const params = useParams()
+  const slug = params.slug as string // Using slug instead of id
   const { address, isConnected } = useAccount()
   const [vault, setVault] = useState<VaultDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [txError, setTxError] = useState<string | null>(null)
   const [txSuccess, setTxSuccess] = useState<string | null>(null)
 
-  // Parse on-chain vault ID from contractAddress or use vault DB id
-  // For now we read on-chain data by vaultCount — needs onChainId in DB
-  // Using vaultId = 1n as placeholder until onChainId is stored
+  // Use the database vault id for on-chain logic if needed, or update to onChainId
   const onChainVaultId = vault?.contractAddress ? BigInt(1) : undefined
 
   const { data: onChainVault } = useVaultOnChain(onChainVaultId)
@@ -51,11 +56,14 @@ export default function VaultDetailPage() {
   const { refund, isPending: isRefunding } = useVaultRefund()
 
   useEffect(() => {
-    fetch(`/api/vaults/${params.id}`)
+    if (!slug) return
+    // Updated fetch URL to use slug
+    fetch(`/api/vaults/${slug}`)
       .then((r) => r.json())
       .then((data) => setVault(data.vault ?? null))
+      .catch((err) => console.error("Fetch error:", err))
       .finally(() => setLoading(false))
-  }, [params.id])
+  }, [slug])
 
   async function handleJoin() {
     if (!onChainVaultId || !onChainVault) return
@@ -222,7 +230,7 @@ export default function VaultDetailPage() {
       </div>
 
       {/* Winners */}
-      {isDistributed && winners && winners.length > 0 && (
+      {isDistributed && winners && (winners as any).length > 0 && (
         <section className="mb-8">
           <h2 className="text-xl font-semibold mb-4"
             style={{ fontFamily: "'Cormorant Garamond', serif", color: "#F0E6D3" }}>

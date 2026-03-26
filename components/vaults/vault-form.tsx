@@ -40,8 +40,12 @@ export function VaultForm() {
   const [step, setStep] = useState<"idle" | "creating" | "saving">("idle")
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
-    name: "", description: "", contributionAmount: "",
-    maxMembers: "", winnerCount: "", deadline: "",
+    name: "", 
+    description: "", 
+    contributionAmount: "",
+    maxMembers: "", 
+    winnerCount: "", 
+    deadline: "",
   })
 
   function set(field: string, value: string) {
@@ -70,7 +74,9 @@ export function VaultForm() {
     try {
       const contributionRaw = parseUnits(form.contributionAmount, 6)
       const deadlineTimestamp = BigInt(Math.floor(new Date(form.deadline).getTime() / 1000))
+      
       setStep("creating")
+      // Step 1: Blockchain Transaction
       const tx = await writeContractAsync({
         address: ANGELVOW_VAULT_ADDRESS,
         abi: ANGELVOW_VAULT_ABI,
@@ -78,19 +84,29 @@ export function VaultForm() {
         args: [form.name, contributionRaw, BigInt(form.maxMembers), BigInt(form.winnerCount), deadlineTimestamp],
         chainId: base.id,
       })
+
       setStep("saving")
+      // Step 2: Save to Database (Server handles slug generation)
       const res = await fetch("/api/vaults", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name, description: form.description, isPublic: true,
-          contributionAmount: form.contributionAmount, maxMembers: Number(form.maxMembers),
-          winnerCount: Number(form.winnerCount), deadline: form.deadline, txHash: tx,
+          name: form.name, 
+          description: form.description, 
+          isPublic: true,
+          contributionAmount: form.contributionAmount, 
+          maxMembers: Number(form.maxMembers),
+          winnerCount: Number(form.winnerCount), 
+          deadline: form.deadline, 
+          txHash: tx,
         }),
       })
+
       const data = await res.json()
       if (!res.ok) throw new Error(data.message ?? "Failed to save vault")
-      router.push("/vaults")
+      
+      // Redirect to the newly created vault using the slug returned by API
+      router.push(`/vaults/${data.slug}`)
     } catch (err: any) {
       setError(err.shortMessage ?? err.message ?? "Something went wrong")
       setStep("idle")
@@ -108,7 +124,6 @@ export function VaultForm() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-
       <div>
         <label style={labelStyle}>Vault name *</label>
         <input type="text" placeholder="e.g. Lagos Health Vault"
@@ -126,9 +141,9 @@ export function VaultForm() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <div>
-          <label style={labelStyle}>Contribution per person (USDC) *</label>
+          <label style={labelStyle}>Contribution (USDC) *</label>
           <div style={{ position: "relative" }}>
-            <input type="number" placeholder="e.g. 50" min="1" step="0.01"
+            <input type="number" placeholder="50" min="1" step="0.01"
               value={form.contributionAmount} onChange={(e) => set("contributionAmount", e.target.value)}
               style={{ ...inputStyle, paddingRight: 56 }}
               onFocus={focusInput} onBlur={blurInput} />
@@ -145,13 +160,13 @@ export function VaultForm() {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <div>
           <label style={labelStyle}>Max members *</label>
-          <input type="number" placeholder="e.g. 10" min="2" step="1"
+          <input type="number" placeholder="10" min="2" step="1"
             value={form.maxMembers} onChange={(e) => set("maxMembers", e.target.value)}
             style={inputStyle} onFocus={focusInput} onBlur={blurInput} />
         </div>
         <div>
-          <label style={labelStyle}>Number of winners *</label>
-          <input type="number" placeholder="e.g. 3" min="1" step="1"
+          <label style={labelStyle}>Winners count *</label>
+          <input type="number" placeholder="3" min="1" step="1"
             value={form.winnerCount} onChange={(e) => set("winnerCount", e.target.value)}
             style={inputStyle} onFocus={focusInput} onBlur={blurInput} />
         </div>
@@ -162,14 +177,8 @@ export function VaultForm() {
         background: "rgba(224,123,57,0.06)", border: "1px solid rgba(224,123,57,0.15)",
         color: "rgba(26,20,16,0.55)",
       }}>
-        ⬡ Everyone pays the same fixed amount to join. After the deadline, winners are selected randomly and split the pool equally. No admin — fully on-chain.
+        ⬡ Everyone pays fixed USDC to join. After the deadline, winners are split the pool. No admin — fully on-chain.
       </div>
-
-      {!isConnected && (
-        <div style={{ padding: "13px 16px", borderRadius: 10, fontSize: 13, background: "rgba(224,123,57,0.08)", color: "#C9672A", border: "1px solid rgba(224,123,57,0.2)" }}>
-          Connect your wallet — vaults are deployed on Base Mainnet.
-        </div>
-      )}
 
       {error && (
         <div style={{ padding: "13px 16px", borderRadius: 10, fontSize: 13, background: "#FEE8E0", color: "#C44E1A", border: "1px solid rgba(196,78,26,0.2)" }}>
@@ -181,17 +190,13 @@ export function VaultForm() {
         className="btn-primary"
         style={{ width: "100%", justifyContent: "center", padding: "14px 20px", fontSize: 14, borderRadius: 12, opacity: loading ? 0.6 : 1 }}>
         {loading && (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ animation: "spin 1s linear infinite" }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ animation: "spin 1s linear infinite", marginRight: 8 }}>
             <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="2" strokeOpacity="0.3"/>
             <path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
           </svg>
         )}
         {buttonLabel()}
       </button>
-
-      <p style={{ textAlign: "center", fontSize: 12, color: "rgba(26,20,16,0.35)" }}>
-        Creates a vault on Base Mainnet · 1 transaction required
-      </p>
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>

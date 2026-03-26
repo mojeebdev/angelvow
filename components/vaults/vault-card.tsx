@@ -1,6 +1,8 @@
 import Link from "next/link"
+
 type VaultWithMeta = {
   id: string
+  slug: string // Added slug for routing
   name: string
   description?: string | null
   owner?: { name: string | null } 
@@ -13,7 +15,8 @@ type VaultWithMeta = {
 
 export function VaultCard({ vault }: { vault: VaultWithMeta }) {
   return (
-    <Link href={`/vaults/${vault.id}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
+    // Updated href to use the slug
+    <Link href={`/vaults/${vault.slug}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
       <article className="hover-card" style={{
         background: "#fff",
         border: "1px solid rgba(26,20,16,0.07)",
@@ -65,7 +68,6 @@ export function VaultCard({ vault }: { vault: VaultWithMeta }) {
           <span>{vault._count?.members ?? 0} members</span>
           <span>·</span>
           <span>{vault._count?.wishes ?? 0} wishes</span>
-          {/* Changed vault.creator to vault.owner */}
           {vault.owner?.name && (
             <>
               <span>·</span>

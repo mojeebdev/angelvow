@@ -1,7 +1,9 @@
 import Link from "next/link"
+import Image from "next/image"
 
 type Wish = {
   id: string
+  slug: string // Added slug for routing
   title: string
   description: string
   goalAmount: string
@@ -30,39 +32,51 @@ export function WishCard({ wish, index }: { wish: Wish; index: number }) {
   const almostFunded = progress >= 75
 
   return (
-    <Link href={`/wish/${wish.id}`} style={{ textDecoration: "none", display: "block" }}>
-      <article className={`fade-up fade-up-${Math.min(index + 1, 3)}`} style={{
-        background: "#fff",
-        border: "1px solid rgba(26,20,16,0.07)",
-        borderRadius: 16,
-        padding: 22,
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
-        transition: "transform 0.2s, box-shadow 0.2s",
-        cursor: "pointer",
-      }}
+    <Link href={`/wish/${wish.slug}`} style={{ textDecoration: "none", display: "block" }}>
+      <article 
+        className={`fade-up fade-up-${Math.min(index + 1, 3)}`} 
+        style={{
+          background: "#fff",
+          border: "1px solid rgba(26,20,16,0.07)",
+          borderRadius: 16,
+          padding: 22,
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
+          transition: "transform 0.2s, box-shadow 0.2s",
+          cursor: "pointer",
+        }}
         onMouseEnter={e => {
           (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
+          (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
         }}
         onMouseLeave={e => {
           (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
-          ;(e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
+          (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
-              background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
-              color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 13, fontWeight: 700,
-            }}>
-              {wish.user.name?.[0]?.toUpperCase() ?? "?"}
-            </div>
+            {wish.user.image ? (
+              <Image 
+                src={wish.user.image} 
+                alt="" 
+                width={38} 
+                height={38} 
+                style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} 
+              />
+            ) : (
+              <div style={{
+                width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
+                background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
+                color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 13, fontWeight: 700,
+              }}>
+                {wish.user.name?.[0]?.toUpperCase() ?? "?"}
+              </div>
+            )}
             <div>
               <div style={{ fontSize: 13, fontWeight: 500, color: "#1A1410" }}>
                 {wish.user.name ?? "Anonymous"}

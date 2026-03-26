@@ -2,41 +2,27 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-
-type Wish = {
-  id: string
-  title: string
-  description: string
-  goalAmount: string
-  raisedAmount: string
-  deadline: string | null
-  isUrgent: boolean
-  user: { name: string | null }
-  vault: { name: string } | null
-  _count: { donations: number }
-}
-
-function pct(raised: string, goal: string) {
-  return Math.min(Math.round((Number(raised) / Number(goal)) * 100), 100)
-}
+import { WishCard } from "./wish-card"
 
 export function WishFeed() {
-  const [wishes, setWishes] = useState<Wish[]>([])
+  const [wishes, setWishes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     fetch("/api/wishes")
       .then((r) => r.json())
       .then((d) => setWishes(d.wishes ?? []))
+      .catch((err) => console.error("Failed to load wishes", err))
       .finally(() => setLoading(false))
   }, [])
 
   if (loading) {
     return (
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
-        {[...Array(3)].map((_, i) => (
+        {[...Array(6)].map((_, i) => (
           <div key={i} style={{
-            height: 280, borderRadius: 16,
+            height: 320, 
+            borderRadius: 16,
             background: "rgba(26,20,16,0.04)",
             animation: "pulse 1.5s ease-in-out infinite",
           }} />
@@ -47,27 +33,31 @@ export function WishFeed() {
 
   if (wishes.length === 0) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "80px 0", textAlign: "center" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "100px 0", textAlign: "center" }}>
         <div style={{
-          width: 60, height: 60, borderRadius: "50%",
+          width: 64, height: 64, borderRadius: "50%",
           border: "1.5px dashed rgba(224,123,57,0.3)",
           display: "flex", alignItems: "center", justifyContent: "center",
-          marginBottom: 18,
+          marginBottom: 20,
         }}>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M10 4v7m0 3v1M3 10a7 7 0 1 0 14 0A7 7 0 0 0 3 10Z" stroke="#E07B39" strokeWidth="1.2" strokeLinecap="round" opacity="0.5"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E07B39" strokeWidth="1.5" opacity="0.5">
+            <path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
-        <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 400, color: "rgba(26,20,16,0.3)", marginBottom: 10 }}>
-          No wishes yet
+        <h3 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 24, fontWeight: 400, color: "#1A1410", marginBottom: 8 }}>
+          No wishes found
+        </h3>
+        <p style={{ fontSize: 14, color: "rgba(26,20,16,0.5)", marginBottom: 24, maxWidth: 300 }}>
+          Be the spark that starts the flame. Create the first wish on the platform.
         </p>
-        <Link href="/wish/create" style={{
-          fontSize: 13, fontWeight: 600, color: "#E07B39", textDecoration: "none",
-          display: "flex", alignItems: "center", gap: 6,
+        <Link href="/wish/create" className="btn-primary" style={{
+          background: "#E07B39", color: "#fff", padding: "12px 24px", borderRadius: 12,
+          fontSize: 14, fontWeight: 600, textDecoration: "none",
+          display: "inline-flex", alignItems: "center", gap: 8,
         }}>
-          Be the first
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+          Create a Wish
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </Link>
       </div>
@@ -75,72 +65,10 @@ export function WishFeed() {
   }
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
-      {wishes.map((w) => {
-        const p = pct(w.raisedAmount, w.goalAmount)
-        const almostFunded = p >= 75
-        return (
-          <Link key={w.id} href={`/wish/${w.id}`} style={{ textDecoration: "none", display: "block" }}>
-            <article className="hover-card" style={{
-              background: "#fff",
-              border: `1px solid ${w.isUrgent ? "rgba(196,78,26,0.2)" : "rgba(26,20,16,0.07)"}`,
-              borderRadius: 16,
-              padding: 22,
-              display: "flex", flexDirection: "column", gap: 0,
-              boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
-              transition: "transform 0.2s, box-shadow 0.2s",
-              cursor: "pointer",
-            }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                <div style={{
-                  width: 36, height: 36, borderRadius: "50%",
-                  background: w.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
-                  color: w.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 12, fontWeight: 700,
-                }}>
-                  {w.user.name?.[0]?.toUpperCase() ?? "?"}
-                </div>
-                {w.isUrgent && (
-                  <span className="badge badge-urgent">Urgent</span>
-                )}
-              </div>
-              <h2 style={{
-                fontFamily: "var(--font-playfair), serif",
-                fontSize: 17, fontWeight: 400, lineHeight: 1.3,
-                color: "#1A1410", marginBottom: 8,
-              }}>
-                {w.title}
-              </h2>
-              <p style={{
-                fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
-                marginBottom: 16,
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-              }}>
-                {w.description}
-              </p>
-              <div style={{ marginTop: "auto" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 7 }}>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: almostFunded ? "#27AE60" : "#E07B39" }}>
-                    ${Number(w.raisedAmount).toLocaleString()} <span style={{ fontSize: 10, fontWeight: 400, color: "rgba(26,20,16,0.3)" }}>USDC</span>
-                  </span>
-                  <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>of ${Number(w.goalAmount).toLocaleString()}</span>
-                </div>
-                <div className="progress-track">
-                  <div className={`progress-fill${almostFunded ? " funded" : ""}`} style={{ width: `${p}%` }} />
-                </div>
-                <div style={{ marginTop: 6, fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
-                  {w.user.name ?? "Anonymous"} · {w._count.donations} donors
-                </div>
-              </div>
-            </article>
-          </Link>
-        )
-      })}
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24 }}>
+      {wishes.map((w, i) => (
+        <WishCard key={w.id} wish={w} index={i} />
+      ))}
     </div>
   )
 }

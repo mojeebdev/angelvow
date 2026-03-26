@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@prisma/client"
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -25,7 +26,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     })
 
     if (!wish) return NextResponse.json({ message: "Wish not found" }, { status: 404 })
-    return NextResponse.json({ wish })
+
+    
+    const serializedWish = JSON.parse(
+      JSON.stringify(wish, (key, value) =>
+        typeof value === "bigint" ? value.toString() : value
+      )
+    )
+
+    return NextResponse.json({ wish: serializedWish })
   } catch (err) {
     console.error("[GET /api/wishes/[id]]", err)
     return NextResponse.json({ message: "Failed to fetch wish" }, { status: 500 })
@@ -36,10 +45,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     const { id } = await params
     const body = await req.json()
+    
+    
+    const { title, description, imageUrl, status, onChainId } = body
+    
+    const updateData: any = {}
+    if (title) updateData.title = title
+    if (description) updateData.description = description
+    if (imageUrl) updateData.imageUrl = imageUrl
+    if (status) updateData.status = status
+    if (onChainId) updateData.onChainId = BigInt(onChainId) 
+
     const wish = await prisma.wish.update({
       where: { id },
-      data: body,
+      data: updateData,
     })
+    
     return NextResponse.json({ wish })
   } catch (err) {
     console.error("[PATCH /api/wishes/[id]]", err)

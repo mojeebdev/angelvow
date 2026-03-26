@@ -1,11 +1,13 @@
 "use client"
+
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { VaultCard } from "@/components/vaults/vault-card"
 
-// Updated to match your Prisma Schema perfectly
+// Updated to match your Prisma Schema perfectly with Slugs
 type Vault = {
   id: string
+  slug: string // Added slug for clean linking
   name: string
   description: string | null
   imageUrl: string | null
@@ -14,7 +16,7 @@ type Vault = {
   contractAddress: string | null
   chainId: number | null
   ownerId: string
-  owner: { name: string | null } // Matches Prisma relation
+  owner: { name: string | null }
   _count: { members: number; wishes: number }
   createdAt: string
   updatedAt: string
@@ -65,7 +67,7 @@ export default function VaultsPage() {
       {/* Content */}
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 28px 80px" }}>
         {loading ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
             {[...Array(3)].map((_, i) => (
               <div key={i} style={{ height: 200, borderRadius: 16, background: "rgba(26,20,16,0.04)", animation: "pulse 1.5s ease-in-out infinite" }} />
             ))}
@@ -86,8 +88,10 @@ export default function VaultsPage() {
             </Link>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
-            {vaults.map(v => <VaultCard key={v.id} vault={v} />)}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 24 }}>
+            {vaults.map(v => (
+              <VaultCard key={v.id} vault={v} />
+            ))}
           </div>
         )}
       </div>

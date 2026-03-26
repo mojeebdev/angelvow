@@ -14,17 +14,20 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData()
     const file = formData.get("file") as File | null
     
+    // Default to 'general' if no context is provided
     const context = (formData.get("context") as string) ?? "general"
 
     if (!file) {
       return NextResponse.json({ message: "No file provided" }, { status: 400 })
     }
 
+    // 5MB limit check
     const maxSize = 5 * 1024 * 1024
     if (file.size > maxSize) {
       return NextResponse.json({ message: "File too large. Max 5MB." }, { status: 400 })
     }
 
+    // Allowed mimetypes
     const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"]
     if (!allowed.includes(file.type)) {
       return NextResponse.json(
@@ -33,33 +36,34 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const ext = file.name.split(".").pop()
-    // Path structure: context/userId/timestamp.ext
-    // e.g. wish/clxyz123/1234567890.png
-    //      vault/clxyz123/1234567890.webp
-    //      user/clxyz123/1234567890.jpg
-    const path = `${context}/${session.user.id}/${Date.now()}.${ext}`
+    // Generate clean file name: context/userId/timestamp.ext
+    const ext = file.name.split(".").pop() || "jpg"
+    const fileName = `${Date.now()}.${ext}`
+    const path = `${context}/${session.user.id}/${fileName}`
 
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
-    const { error } = await supabaseAdmin.storage
+    // Upload to Supabase Bucket
+    const { error: uploadError } = await supabaseAdmin.storage
       .from(BUCKET)
       .upload(path, buffer, {
         contentType: file.type,
-        upsert: true, // overwrite if re-uploading same context
+        cacheControl: '3600',
+        upsert: true, 
       })
 
-    if (error) {
-      console.error("[Supabase upload error]", error)
-      return NextResponse.json({ message: error.message }, { status: 500 })
+    if (uploadError) {
+      console.error("[Supabase upload error]", uploadError)
+      return NextResponse.json({ message: uploadError.message }, { status: 500 })
     }
 
-    const { data: { publicUrl } } = supabaseAdmin.storage
+   
+    const { data } = supabaseAdmin.storage
       .from(BUCKET)
       .getPublicUrl(path)
 
-    return NextResponse.json({ url: publicUrl })
+    return NextResponse.json({ url: data.publicUrl })
   } catch (err) {
     console.error("[POST /api/upload]", err)
     return NextResponse.json({ message: "Upload failed" }, { status: 500 })

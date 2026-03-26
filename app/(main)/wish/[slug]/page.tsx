@@ -6,18 +6,29 @@ import { DonateModal } from "@/components/wishes/donate-modal"
 import { formatDate } from "@/lib/utils/format"
 
 type WishDetail = {
-  id: string; title: string; description: string; goalAmount: string
-  raisedAmount: string; deadline: string | null; isUrgent: boolean
-  status: string; createdAt: string; userId: string; vaultId: string | null
-  imageUrl: string | null; updatedAt: string
-  user: { name: string | null; username: string | null; image: string | null }
-  donations: { id: string; amount: string; message: string | null; donorWallet: string | null; createdAt: string }[]
-  _count: { donations: number }
+  id: string; 
+  slug: string; // Added slug to the type definition
+  title: string; 
+  description: string; 
+  goalAmount: string;
+  raisedAmount: string; 
+  deadline: string | null; 
+  isUrgent: boolean;
+  status: string; 
+  createdAt: string; 
+  userId: string; 
+  vaultId: string | null;
+  imageUrl: string | null; 
+  updatedAt: string;
+  user: { name: string | null; username: string | null; image: string | null };
+  donations: { id: string; amount: string; message: string | null; donorWallet: string | null; createdAt: string }[];
+  _count: { donations: number };
 }
 
 function pct(raised: string, goal: string) {
   return Math.min(Math.round((Number(raised) / Number(goal)) * 100), 100)
 }
+
 function daysLeft(deadline: string | null) {
   if (!deadline) return null
   return Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 86400000))
@@ -25,20 +36,22 @@ function daysLeft(deadline: string | null) {
 
 export default function WishPage() {
   const params = useParams()
+  const slug = params.slug as string // Use slug instead of id
   const [wish, setWish] = useState<WishDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [donateOpen, setDonateOpen] = useState(false)
 
-  // Use useCallback to prevent the "missing dependency" ESLint warning
   const load = useCallback(async () => {
+    if (!slug) return
     try {
-      const r = await fetch(`/api/wishes/${params.id}`)
+      // API call now uses the slug parameter
+      const r = await fetch(`/api/wishes/${slug}`)
       const d = await r.json()
       setWish(d.wish ?? null)
     } catch (error) {
       console.error("Failed to load wish:", error)
     }
-  }, [params.id])
+  }, [slug])
 
   useEffect(() => { 
     load().finally(() => setLoading(false)) 
@@ -46,7 +59,9 @@ export default function WishPage() {
 
   if (loading) return (
     <div className="max-w-2xl mx-auto py-12 flex flex-col gap-3">
-      {[...Array(5)].map((_, i) => <div key={i} className="h-14 animate-pulse" style={{ background: "rgba(255,255,255,0.02)" }} />)}
+      {[...Array(5)].map((_, i) => (
+        <div key={i} className="h-14 animate-pulse" style={{ background: "rgba(255,255,255,0.02)" }} />
+      ))}
     </div>
   )
   
@@ -126,6 +141,7 @@ export default function WishPage() {
         </button>
       </div>
 
+      {/* Description Content */}
       <div className="mb-10 pb-10" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
         <h2 className="font-mono text-[10px] tracking-widest uppercase mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>
           The Story
@@ -140,6 +156,7 @@ export default function WishPage() {
         </div>
       </div>
 
+      {/* Donors List */}
       <div>
         <h2 className="font-mono text-[10px] tracking-widest uppercase mb-6" style={{ color: "rgba(255,255,255,0.3)" }}>
           Donors ({wish._count.donations})

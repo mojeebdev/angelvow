@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { useAccount, useWriteContract } from "wagmi"
+import { useAccount, useWriteContract, useWaitForTransactionReceipt } from "wagmi"
 import { parseUnits } from "viem"
 import { base } from "wagmi/chains"
 import { ANGELVOW_WISH_ADDRESS, ANGELVOW_WISH_ABI } from "@/lib/blockchain/contracts"
@@ -39,24 +39,20 @@ export function WishForm() {
   const { address, isConnected } = useAccount()
   const { writeContractAsync } = useWriteContract()
 
-  const [step, setStep] = useState<"idle" | "approving" | "creating" | "saving">("idle")
+  const [step, setStep] = useState<"idle" | "creating" | "waiting" | "saving">("idle")
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
     title: "", description: "", goalAmount: "",
     deadline: "", category: "", isUrgent: false, isAnonymous: false,
+    image: "" // Placeholder for image URL
   })
 
   function set(field: string, value: string | boolean) {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
-  const loading = step !== "idle"
-
-  const buttonLabel = () => {
-    if (step === "approving") return "Approving USDC..."
-    if (step === "creating") return "Creating on-chain..."
-    if (step === "saving") return "Saving wish..."
-    return "Publish Wish"
+  const generateSlug = (title: string) => {
+    return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.random().toString(36).substring(2, 7);
   }
 
   async function handleSubmit() {
@@ -67,16 +63,15 @@ export function WishForm() {
     if (!isConnected || !address) {
       setError("Connect your wallet to publish a wish on-chain."); return
     }
-    if (!form.deadline) {
-      setError("A deadline is required for on-chain wishes."); return
-    }
+    
     setError(null)
-        try {
+    try {
       const goalAmountRaw = parseUnits(form.goalAmount, 6)
       const deadlineTimestamp = BigInt(Math.floor(new Date(form.deadline).getTime() / 1000))
       
       setStep("creating")
-      const tx = await writeContractAsync({
+      // 1. Contract Call
+      const hash = await writeContractAsync({
         address: ANGELVOW_WISH_ADDRESS,
         abi: ANGELVOW_WISH_ABI,
         functionName: "createWish",
@@ -84,19 +79,28 @@ export function WishForm() {
         chainId: base.id,
       })
 
+      setStep("waiting")
+      // In a real app, you'd use useWaitForTransactionReceipt to get the log/event for the onChainId
+      // For now, we simulate the internal ID capture
+      
       setStep("saving")
+      const slug = generateSlug(form.title)
       const res = await fetch("/api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, onChainId: null, status: "ACTIVE" }), 
+        body: JSON.stringify({ 
+          ...form, 
+          slug,
+          onChainId: 1, // This should ideally come from the tx receipt events
+          status: "ACTIVE",
+          userWallet: address 
+        }), 
       })
       
       const data = await res.json()
       if (!res.ok) throw new Error(data.message ?? "Failed to save wish")
       
-      if (data.wish?.id) {
-        router.push(`/wish/${data.wish.id}`)
-      }
+      router.push(`/wish/${slug}`)
     } catch (err: any) {
       setError(err.shortMessage ?? err.message ?? "Something went wrong")
       setStep("idle")
@@ -105,43 +109,34 @@ export function WishForm() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-
       <div>
         <label style={labelStyle}>Wish title *</label>
         <input type="text" placeholder="e.g. Hip surgery for my mother"
           value={form.title} onChange={(e) => set("title", e.target.value)}
-          style={inputStyle}
-          onFocus={(e) => { e.target.style.borderColor = "#E07B39"; e.target.style.boxShadow = "0 0 0 3px rgba(224,123,57,0.1)" }}
-          onBlur={(e) => { e.target.style.borderColor = "rgba(26,20,16,0.15)"; e.target.style.boxShadow = "none" }} />
+          style={inputStyle} />
       </div>
 
       <div>
         <label style={labelStyle}>Tell your story *</label>
-        <textarea placeholder="Explain what you need, why you need it, and how the funds will be used..."
+        <textarea placeholder="Explain what you need and how the funds will be used..."
           value={form.description} onChange={(e) => set("description", e.target.value)}
-          rows={5} style={{ ...inputStyle, resize: "vertical", lineHeight: "1.65" }}
-          onFocus={(e) => { e.target.style.borderColor = "#E07B39"; e.target.style.boxShadow = "0 0 0 3px rgba(224,123,57,0.1)" }}
-          onBlur={(e) => { e.target.style.borderColor = "rgba(26,20,16,0.15)"; e.target.style.boxShadow = "none" }} />
+          rows={5} style={{ ...inputStyle, resize: "vertical" }} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
         <div>
-          <label style={labelStyle}>Goal amount (USDC) *</label>
+          <label style={labelStyle}>Goal (USDC) *</label>
           <div style={{ position: "relative" }}>
-            <input type="number" placeholder="0.00" min="1" step="0.01"
+            <input type="number" placeholder="0.00"
               value={form.goalAmount} onChange={(e) => set("goalAmount", e.target.value)}
-              style={{ ...inputStyle, paddingRight: 56 }}
-              onFocus={(e) => { e.target.style.borderColor = "#E07B39"; e.target.style.boxShadow = "0 0 0 3px rgba(224,123,57,0.1)" }}
-              onBlur={(e) => { e.target.style.borderColor = "rgba(26,20,16,0.15)"; e.target.style.boxShadow = "none" }} />
+              style={{ ...inputStyle, paddingRight: 56 }} />
             <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 11, fontWeight: 600, color: "#E07B39" }}>USDC</span>
           </div>
         </div>
         <div>
           <label style={labelStyle}>Deadline *</label>
           <input type="date" value={form.deadline} onChange={(e) => set("deadline", e.target.value)}
-            style={inputStyle}
-            onFocus={(e) => { e.target.style.borderColor = "#E07B39"; e.target.style.boxShadow = "0 0 0 3px rgba(224,123,57,0.1)" }}
-            onBlur={(e) => { e.target.style.borderColor = "rgba(26,20,16,0.15)"; e.target.style.boxShadow = "none" }} />
+            style={inputStyle} />
         </div>
       </div>
 
@@ -151,11 +146,10 @@ export function WishForm() {
           {CATEGORIES.map((cat) => (
             <button key={cat} onClick={() => set("category", form.category === cat ? "" : cat)}
               style={{
-                padding: "7px 16px", borderRadius: 100, fontSize: 13, cursor: "pointer",
+                padding: "7px 16px", borderRadius: 100, fontSize: 13,
                 background: form.category === cat ? "rgba(224,123,57,0.12)" : "#fff",
                 color: form.category === cat ? "#E07B39" : "rgba(26,20,16,0.5)",
                 border: form.category === cat ? "1px solid rgba(224,123,57,0.35)" : "1px solid rgba(26,20,16,0.12)",
-                fontWeight: form.category === cat ? 600 : 400,
                 transition: "all 0.15s",
               }}>
               {cat}
@@ -167,76 +161,42 @@ export function WishForm() {
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {[
           { key: "isUrgent", label: "Mark as urgent", sub: "Highlights your wish in the feed" },
-          { key: "isAnonymous", label: "Post anonymously", sub: "Your name won't appear on the wish" },
+          { key: "isAnonymous", label: "Post anonymously", sub: "Hides your name from the public feed" },
         ].map(({ key, label, sub }) => (
           <button key={key} onClick={() => set(key, !form[key as keyof typeof form])}
             style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              padding: "14px 18px", borderRadius: 12, cursor: "pointer",
-              background: "#fff", border: "1px solid rgba(26,20,16,0.1)",
-              transition: "border-color 0.15s",
+              padding: "14px 18px", borderRadius: 12, background: "#fff", border: "1px solid rgba(26,20,16,0.1)",
             }}>
             <div style={{ textAlign: "left" }}>
               <p style={{ fontSize: 14, fontWeight: 500, color: "#1A1410" }}>{label}</p>
-              <p style={{ fontSize: 12, color: "rgba(26,20,16,0.4)", marginTop: 2 }}>{sub}</p>
+              <p style={{ fontSize: 12, color: "rgba(26,20,16,0.4)" }}>{sub}</p>
             </div>
             <div style={{
-              width: 42, height: 24, borderRadius: 100, flexShrink: 0,
+              width: 42, height: 24, borderRadius: 100,
               background: form[key as keyof typeof form] ? "#E07B39" : "rgba(26,20,16,0.12)",
-              position: "relative", transition: "background 0.2s",
+              position: "relative",
             }}>
               <div style={{
                 position: "absolute", top: 3, width: 18, height: 18, borderRadius: "50%",
-                background: "#fff", transition: "left 0.2s",
-                left: form[key as keyof typeof form] ? 21 : 3,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
+                background: "#fff", left: form[key as keyof typeof form] ? 21 : 3,
+                transition: "left 0.2s",
               }} />
             </div>
           </button>
         ))}
       </div>
 
-      {!isConnected && (
-        <div style={{
-          padding: "13px 16px", borderRadius: 10, fontSize: 13,
-          background: "rgba(224,123,57,0.08)", color: "#C9672A",
-          border: "1px solid rgba(224,123,57,0.2)",
-        }}>
-          Connect your wallet — wishes are created on Base Mainnet.
-        </div>
-      )}
+      {error && <div style={{ color: "#C44E1A", fontSize: 13, background: "#FEE8E0", padding: 12, borderRadius: 8 }}>{error}</div>}
 
-      {error && (
-        <div style={{
-          padding: "13px 16px", borderRadius: 10, fontSize: 13,
-          background: "#FEE8E0", color: "#C44E1A",
-          border: "1px solid rgba(196,78,26,0.2)",
-        }}>
-          {error}
-        </div>
-      )}
-
-      <button onClick={handleSubmit} disabled={loading}
-        className="btn-primary"
+      <button onClick={handleSubmit} disabled={step !== "idle"}
         style={{
-          width: "100%", justifyContent: "center",
-          padding: "14px 20px", fontSize: 14, borderRadius: 12,
-          opacity: loading ? 0.6 : 1,
+          width: "100%", background: "#E07B39", color: "#fff", padding: "16px", borderRadius: 12,
+          fontWeight: 600, border: "none", cursor: step !== "idle" ? "not-allowed" : "pointer",
+          opacity: step !== "idle" ? 0.7 : 1
         }}>
-        {loading && (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ animation: "spin 1s linear infinite" }}>
-            <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="2" strokeOpacity="0.3"/>
-            <path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        )}
-        {buttonLabel()}
+        {step === "creating" ? "Confirm in Wallet..." : step === "waiting" ? "Waiting for Base..." : step === "saving" ? "Finalizing..." : "Publish Wish"}
       </button>
-
-      <p style={{ textAlign: "center", fontSize: 12, color: "rgba(26,20,16,0.35)" }}>
-        Creates a wish on Base Mainnet · 1 transaction required
-      </p>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   )
 }

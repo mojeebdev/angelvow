@@ -1,6 +1,37 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { Prisma } from "@prisma/client"
+
+// Utility to create URL-friendly slugs
+function slugify(text: string) {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')     
+    .replace(/[^\w-]+/g, '')  
+    .replace(/--+/g, '-')     
+}
+
+export async function GET() {
+  try {
+    const wishes = await prisma.wish.findMany({
+      where: { status: "ACTIVE" }, 
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: {
+          select: { name: true, image: true, username: true }
+        }
+      }
+    })
+    // Returning as an object to prevent frontend "undefined" errors
+    return NextResponse.json({ wishes })
+  } catch (err) {
+    console.error("[GET /api/wishes]", err)
+    return NextResponse.json({ message: "Failed to fetch wishes" }, { status: 500 })
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,19 +41,29 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-   
     const { title, description, goalAmount, deadline, isUrgent, vaultId, imageUrl } = body
+
+    if (!title?.trim()) {
+      return NextResponse.json({ message: "Title is required" }, { status: 400 })
+    }
+
+    // Generate unique slug for the wish
+    const baseSlug = slugify(title)
+    const uniqueSuffix = Math.random().toString(36).substring(2, 7)
+    const slug = `${baseSlug}-${uniqueSuffix}`
 
     const wish = await prisma.wish.create({
       data: {
-        title,
-        description,
-        goalAmount: String(goalAmount),
+        title: title.trim(),
+        slug, // Save the generated slug
+        description: description?.trim() || "",
+        goalAmount: new Prisma.Decimal(goalAmount), 
         deadline: deadline ? new Date(deadline) : null,
         isUrgent: !!isUrgent,
         imageUrl,
         userId: session.user.id,
         vaultId: vaultId || null,
+        status: "ACTIVE"
       },
     })
 

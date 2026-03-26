@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
           orderBy: { createdAt: "desc" },
           select: {
             id: true,
+            slug: true, // Added slug
             title: true,
             goalAmount: true,
             raisedAmount: true,
@@ -41,13 +42,14 @@ export async function GET(req: NextRequest) {
             id: true,
             amount: true,
             createdAt: true,
-            wish: { select: { id: true, title: true } },
+            wish: { select: { id: true, slug: true, title: true } }, // Added slug
           },
         },
         vaults: {
           orderBy: { createdAt: "desc" },
           select: {
             id: true,
+            slug: true, // Added slug
             name: true,
             _count: { select: { members: true } },
           },

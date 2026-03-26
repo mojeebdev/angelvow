@@ -2,6 +2,17 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
+
+function slugify(text: string) {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')     
+    .replace(/[^\w-]+/g, '')  
+    .replace(/--+/g, '-')     
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
@@ -40,9 +51,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "Vault name is required" }, { status: 400 })
     }
 
+    
+    const baseSlug = slugify(name)
+    const uniqueSuffix = Math.random().toString(36).substring(2, 7)
+    const slug = `${baseSlug}-${uniqueSuffix}`
+
     const vault = await prisma.vault.create({
       data: {
         name: name.trim(),
+        slug, 
         description: description?.trim() ?? null,
         isPublic: isPublic ?? true,
         ownerId: session.user.id,
@@ -50,6 +67,7 @@ export async function POST(req: NextRequest) {
       },
     })
 
+    
     await prisma.vaultMember.create({
       data: { vaultId: vault.id, userId: session.user.id },
     })
