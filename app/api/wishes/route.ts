@@ -2,43 +2,33 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
-export async function GET(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url)
-    const urgent = searchParams.get("urgent")
-    const vaultId = searchParams.get("vaultId")
-    const limit = Number(searchParams.get("limit") ?? 20)
-    const cursor = searchParams.get("cursor")
+    const session = await auth()
+    if (!session?.user?.id) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
+    }
 
-    const [wishes, totalWishes, totalDonations] = await Promise.all([
-      prisma.wish.findMany({
-        where: {
-          status: "ACTIVE",
-          ...(urgent === "true" && { isUrgent: true }),
-          ...(vaultId && { vaultId }),
-        },
-        include: {
-          user: { select: { id: true, name: true, username: true, image: true } },
-          vault: { select: { id: true, name: true } },
-          _count: { select: { donations: true } },
-        },
-        orderBy: [{ isUrgent: "desc" }, { createdAt: "desc" }],
-        take: limit,
-        ...(cursor && { skip: 1, cursor: { id: cursor } }),
-      }),
-      prisma.wish.count(),
-      prisma.donation.aggregate({ _sum: { amount: true } }),
-    ])
+    const body = await req.json()
+   
+    const { title, description, goalAmount, deadline, isUrgent, vaultId, imageUrl } = body
 
-    return NextResponse.json({
-      wishes,
-      stats: {
-        totalWishes,
-        totalRaised: Number(totalDonations._sum.amount ?? 0),
+    const wish = await prisma.wish.create({
+      data: {
+        title,
+        description,
+        goalAmount: String(goalAmount),
+        deadline: deadline ? new Date(deadline) : null,
+        isUrgent: !!isUrgent,
+        imageUrl,
+        userId: session.user.id,
+        vaultId: vaultId || null,
       },
     })
+
+    return NextResponse.json({ wish }, { status: 201 })
   } catch (err) {
-    console.error("[GET /api/wishes]", err)
-    return NextResponse.json({ message: "Failed to fetch wishes" }, { status: 500 })
+    console.error("[POST /api/wishes]", err)
+    return NextResponse.json({ message: "Failed to create wish" }, { status: 500 })
   }
 }
