@@ -1,9 +1,12 @@
+"use client"
+
+import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 
 type Wish = {
   id: string
-  slug: string // Added slug for routing
+  slug: string
   title: string
   description: string
   goalAmount: string
@@ -27,12 +30,19 @@ function daysLeft(deadline: string | null) {
 }
 
 export function WishCard({ wish, index }: { wish: Wish; index: number }) {
+  const [isHovered, setIsHovered] = useState(false)
+  
   const progress = pct(wish.raisedAmount, wish.goalAmount)
   const days = daysLeft(wish.deadline)
   const almostFunded = progress >= 75
 
   return (
-    <Link href={`/wish/${wish.slug}`} style={{ textDecoration: "none", display: "block" }}>
+    <Link 
+      href={`/wish/${wish.slug}`} 
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{ textDecoration: "none", display: "block", height: "100%" }}
+    >
       <article 
         className={`fade-up fade-up-${Math.min(index + 1, 3)}`} 
         style={{
@@ -43,17 +53,12 @@ export function WishCard({ wish, index }: { wish: Wish; index: number }) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          boxShadow: "0 1px 3px rgba(26,20,16,0.05)",
-          transition: "transform 0.2s, box-shadow 0.2s",
+          boxShadow: isHovered 
+            ? "0 6px 24px rgba(26,20,16,0.1)" 
+            : "0 1px 3px rgba(26,20,16,0.05)",
+          transform: isHovered ? "translateY(-2px)" : "translateY(0)",
+          transition: "transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease",
           cursor: "pointer",
-        }}
-        onMouseEnter={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 24px rgba(26,20,16,0.1)"
-        }}
-        onMouseLeave={e => {
-          (e.currentTarget as HTMLElement).style.transform = "translateY(0)"
-          (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 3px rgba(26,20,16,0.05)"
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
