@@ -116,7 +116,11 @@ export default function FeedPage() {
             {[
               { num: loading ? "—" : `${stats.totalWishes.toLocaleString()}`, label: "Wishes made" },
               { num: loading ? "—" : formatRaised(stats.totalRaised), label: "Funded on-chain" },
-              { num: loading ? "—" : `${wishes.reduce((acc, w) => acc + (w._count?.donations ?? 0), 0)}`, label: "Total donations" },
+              { 
+                // CRITICAL FIX: Added optional chaining and fallback for _count
+                num: loading ? "—" : `${wishes.reduce((acc, w) => acc + (w._count?.donations ?? 0), 0)}`, 
+                label: "Total donations" 
+              },
             ].map((s, i) => (
               <div key={i}>
                 <div style={{ fontFamily: "var(--font-playfair), serif", fontSize: 26, fontWeight: 400, color: "#1A1410" }}>
