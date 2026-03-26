@@ -31,84 +31,144 @@ function daysLeft(deadline: string | null) {
 
 export function WishCard({ wish, index }: { wish: Wish; index: number }) {
   const [isHovered, setIsHovered] = useState(false)
-  
+
   const progress = pct(wish.raisedAmount, wish.goalAmount)
   const days = daysLeft(wish.deadline)
   const almostFunded = progress >= 75
 
   return (
-    <Link 
-      href={`/wish/${wish.slug}`} 
+    <Link
+      href={`/wish/${wish.slug}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{ textDecoration: "none", display: "block", height: "100%" }}
     >
-      <article 
-        className={`fade-up fade-up-${Math.min(index + 1, 3)}`} 
+      <article
+        className={`fade-up fade-up-${Math.min(index + 1, 3)}`}
         style={{
           background: "#fff",
-          border: "1px solid rgba(26,20,16,0.07)",
-          borderRadius: 16,
-          padding: 22,
+          border: wish.isUrgent
+            ? "0.5px solid rgba(232,113,42,0.2)"
+            : isHovered
+            ? "0.5px solid rgba(245,166,35,0.35)"
+            : "0.5px solid rgba(26,20,16,0.08)",
+          borderRadius: 14,
+          padding: 20,
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          boxShadow: isHovered 
-            ? "0 6px 24px rgba(26,20,16,0.1)" 
-            : "0 1px 3px rgba(26,20,16,0.05)",
-          transform: isHovered ? "translateY(-2px)" : "translateY(0)",
-          transition: "transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease",
+          boxShadow: isHovered ? "0 4px 20px rgba(245,166,35,0.08)" : "none",
+          transition: "border-color 0.18s ease, box-shadow 0.18s ease",
           cursor: "pointer",
+          position: "relative",
+          overflow: "hidden",
         }}
       >
+        {/* Top accent bar */}
+        <div style={{
+          position: "absolute",
+          top: 0, left: 0, right: 0,
+          height: 2,
+          background: wish.isUrgent
+            ? "#E8712A"
+            : isHovered
+            ? "linear-gradient(90deg, #F5A623, #E8712A)"
+            : "transparent",
+          borderRadius: "14px 14px 0 0",
+          transition: "background 0.18s ease",
+        }} />
+
+        {/* Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
             {wish.user.image ? (
-              <Image 
-                src={wish.user.image} 
-                alt="" 
-                width={38} 
-                height={38} 
-                style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} 
+              <Image
+                src={wish.user.image}
+                alt=""
+                width={34}
+                height={34}
+                style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
               />
             ) : (
               <div style={{
-                width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
-                background: wish.isUrgent ? "#FEE8E0" : almostFunded ? "#E3F5E8" : "#F0EBE3",
-                color: wish.isUrgent ? "#C44E1A" : almostFunded ? "#1F7A3A" : "#8B6914",
+                width: 34, height: 34, borderRadius: "50%", flexShrink: 0,
+                background: wish.isUrgent
+                  ? "rgba(232,113,42,0.1)"
+                  : almostFunded
+                  ? "rgba(31,122,58,0.1)"
+                  : "rgba(245,166,35,0.12)",
+                border: `0.5px solid ${wish.isUrgent ? "rgba(232,113,42,0.3)" : almostFunded ? "rgba(31,122,58,0.25)" : "rgba(245,166,35,0.3)"}`,
+                color: wish.isUrgent ? "#E8712A" : almostFunded ? "#1F7A3A" : "#F5A623",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 13, fontWeight: 700,
+                fontFamily: "var(--font-cormorant), serif",
+                fontSize: 15, fontWeight: 500,
               }}>
                 {wish.user.name?.[0]?.toUpperCase() ?? "?"}
               </div>
             )}
             <div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: "#1A1410" }}>
+              <div style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 11, fontWeight: 500,
+                color: "#1A1410", letterSpacing: "0.02em",
+              }}>
                 {wish.user.name ?? "Anonymous"}
               </div>
-              <div style={{ fontSize: 11, color: "rgba(26,20,16,0.4)" }}>
-                {wish._count.donations} donor{wish._count.donations !== 1 ? "s" : ""}
+              <div style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 10, color: "rgba(26,20,16,0.4)",
+                letterSpacing: "0.04em", marginTop: 1,
+              }}>
+                {wish._count?.donations ?? 0} donor{(wish._count?.donations ?? 0) !== 1 ? "s" : ""}
               </div>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
-            {wish.isUrgent && <span className="badge badge-urgent">Urgent</span>}
-            {almostFunded && !wish.isUrgent && <span className="badge badge-funded">Almost funded</span>}
-            {wish.vault && <span className="badge badge-vault">&#x2B21; {wish.vault.name}</span>}
+
+          <div style={{ display: "flex", gap: 5, flexWrap: "wrap", justifyContent: "flex-end" }}>
+            {wish.isUrgent && (
+              <span style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 9, fontWeight: 500, letterSpacing: "0.1em",
+                padding: "3px 8px", borderRadius: 4, textTransform: "uppercase",
+                background: "rgba(232,113,42,0.12)", color: "#E8712A",
+                border: "0.5px solid rgba(232,113,42,0.3)",
+              }}>Urgent</span>
+            )}
+            {almostFunded && !wish.isUrgent && (
+              <span style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 9, fontWeight: 500, letterSpacing: "0.1em",
+                padding: "3px 8px", borderRadius: 4, textTransform: "uppercase",
+                background: "rgba(31,122,58,0.1)", color: "#1F7A3A",
+                border: "0.5px solid rgba(31,122,58,0.25)",
+              }}>Almost funded</span>
+            )}
+            {wish.vault && (
+              <span style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 9, fontWeight: 500, letterSpacing: "0.1em",
+                padding: "3px 8px", borderRadius: 4, textTransform: "uppercase",
+                background: "rgba(245,166,35,0.1)", color: "#B8880F",
+                border: "0.5px solid rgba(245,166,35,0.25)",
+              }}>⬡ {wish.vault.name}</span>
+            )}
           </div>
         </div>
 
+        {/* Title */}
         <h2 style={{
-          fontFamily: "var(--font-playfair), serif",
-          fontSize: 18, fontWeight: 400, lineHeight: 1.3,
-          color: "#1A1410", marginBottom: 8,
+          fontFamily: "var(--font-cormorant), serif",
+          fontSize: 21, fontWeight: 400, lineHeight: 1.2,
+          color: "#1A1410", marginBottom: 8, letterSpacing: "-0.01em",
         }}>
           {wish.title}
         </h2>
 
+        {/* Description */}
         <p style={{
-          fontSize: 12, lineHeight: 1.65, color: "rgba(26,20,16,0.5)",
-          marginBottom: 18,
+          fontFamily: "var(--font-mono), monospace",
+          fontSize: 11, fontWeight: 300, lineHeight: 1.7,
+          color: "rgba(26,20,16,0.5)", marginBottom: 18,
           display: "-webkit-box",
           WebkitLineClamp: 3,
           WebkitBoxOrient: "vertical",
@@ -117,25 +177,55 @@ export function WishCard({ wish, index }: { wish: Wish; index: number }) {
           {wish.description}
         </p>
 
-        <div style={{ marginTop: "auto" }}>
+        {/* Footer */}
+        <div style={{
+          marginTop: "auto",
+          borderTop: "0.5px solid rgba(26,20,16,0.07)",
+          paddingTop: 14,
+        }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, color: almostFunded ? "#1F7A3A" : "#E07B39" }}>
+            <span style={{
+              fontFamily: "var(--font-mono), monospace",
+              fontSize: 17, fontWeight: 500, letterSpacing: "-0.02em",
+              color: almostFunded ? "#1F7A3A" : "#F5A623",
+            }}>
               ${Number(wish.raisedAmount).toLocaleString()}
-              <span style={{ fontSize: 10, fontWeight: 400, marginLeft: 3, color: "rgba(26,20,16,0.35)" }}>USDC</span>
+              <span style={{ fontSize: 9, fontWeight: 400, marginLeft: 3, color: "rgba(26,20,16,0.35)", letterSpacing: "0.08em" }}>USDC</span>
             </span>
-            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>
+            <span style={{
+              fontFamily: "var(--font-mono), monospace",
+              fontSize: 10, color: "rgba(26,20,16,0.35)", letterSpacing: "0.02em",
+            }}>
               of ${Number(wish.goalAmount).toLocaleString()}
             </span>
           </div>
-          <div className="progress-track" style={{ marginBottom: 10 }}>
-            <div className={`progress-fill${almostFunded ? " funded" : ""}`} style={{ width: `${progress}%` }} />
+
+          <div style={{
+            width: "100%", height: 2,
+            background: "rgba(26,20,16,0.07)",
+            borderRadius: 2, marginBottom: 9, overflow: "hidden",
+          }}>
+            <div style={{
+              height: "100%",
+              width: `${progress}%`,
+              background: almostFunded ? "#1F7A3A" : "#F5A623",
+              borderRadius: 2,
+              transition: "width 0.6s cubic-bezier(0.25, 1, 0.5, 1)",
+            }} />
           </div>
+
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 11, color: "rgba(26,20,16,0.35)" }}>{progress}% funded</span>
+            <span style={{
+              fontFamily: "var(--font-mono), monospace",
+              fontSize: 10, color: "rgba(26,20,16,0.35)", letterSpacing: "0.04em",
+            }}>
+              {progress}% funded
+            </span>
             {days !== null && (
               <span style={{
-                fontSize: 11,
-                color: days <= 3 ? "#C44E1A" : "rgba(26,20,16,0.35)",
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: 10, letterSpacing: "0.04em",
+                color: days <= 3 ? "#E8712A" : "rgba(26,20,16,0.35)",
                 display: "flex", alignItems: "center", gap: 4,
               }}>
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
