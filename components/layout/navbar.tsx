@@ -26,16 +26,13 @@ export function Navbar() {
   const [walletPanelOpen, setWalletPanelOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Close menu on route change
   useEffect(() => { setMenuOpen(false); setDropdownOpen(false) }, [pathname])
 
-  // Lock body scroll when menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
   }, [menuOpen])
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -46,7 +43,6 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handler)
   }, [])
 
-  // Build profile URL using id as fallback so it never breaks
   const profileUrl = user
     ? `/profile/${(user as any).username ?? (user as any).id ?? "me"}`
     : "/feed"
@@ -153,7 +149,7 @@ export function Navbar() {
             })}
           </div>
 
-          {/* Desktop right side */}
+          {/* Desktop right */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
             {user || isConnected ? (
               <>
@@ -164,7 +160,7 @@ export function Navbar() {
                   Make a Wish
                 </Link>
 
-                {/* Connect Wallet button â€” desktop */}
+                {/* Connect Wallet button */}
                 {user && (
                   <button
                     className="desktop-user-menu"
@@ -173,15 +169,24 @@ export function Navbar() {
                       display: "flex", alignItems: "center", gap: 6,
                       padding: "7px 14px",
                       border: "1px solid rgba(224,123,57,0.25)",
-                      borderRadius: 100, background: isConnected ? "rgba(224,123,57,0.08)" : "transparent",
-                      cursor: "pointer", fontSize: 12, color: isConnected ? "#E07B39" : "rgba(26,20,16,0.5)",
+                      borderRadius: 100,
+                      background: isConnected ? "rgba(224,123,57,0.08)" : "transparent",
+                      cursor: "pointer", fontSize: 12,
+                      color: isConnected ? "#E07B39" : "rgba(26,20,16,0.5)",
                     }}>
-                    <span style={{ fontSize: 14 }}>{isConnected ? "í´—" : "í´Œ"}</span>
-                    {isConnected && address ? `${address.slice(0,6)}â€¦${address.slice(-4)}` : "Connect Wallet"}
+                    {/* Wallet icon â€” SVG only, no emoji */}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="7" width="20" height="14" rx="2"/>
+                      <path d="M16 3H6a2 2 0 0 0-2 2v2"/>
+                      <circle cx="17" cy="14" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                    {isConnected && address
+                      ? `${address.slice(0, 6)}...${address.slice(-4)}`
+                      : "Connect Wallet"}
                   </button>
                 )}
 
-                {/* Desktop user dropdown */}
+                {/* User dropdown */}
                 <div ref={dropdownRef} style={{ position: "relative" }} className="desktop-user-menu">
                   <button
                     onClick={() => setDropdownOpen(o => !o)}
@@ -219,14 +224,18 @@ export function Navbar() {
                       zIndex: 100, overflow: "hidden",
                     }}>
                       {user && (
-                        <Link
-                          href={profileUrl}
-                          style={{ display: "block", padding: "12px 16px", fontSize: 13, color: "rgba(26,20,16,0.6)", textDecoration: "none", borderBottom: "1px solid rgba(26,20,16,0.06)" }}>
+                        <Link href={profileUrl} style={{
+                          display: "block", padding: "12px 16px", fontSize: 13,
+                          color: "rgba(26,20,16,0.6)", textDecoration: "none",
+                          borderBottom: "1px solid rgba(26,20,16,0.06)",
+                        }}>
                           Profile
                         </Link>
                       )}
-                      <button onClick={() => signOut({ callbackUrl: "/login" })}
-                        style={{ width: "100%", textAlign: "left", padding: "12px 16px", fontSize: 13, color: "#C44E1A", background: "none", border: "none", cursor: "pointer" }}>
+                      <button onClick={() => signOut({ callbackUrl: "/login" })} style={{
+                        width: "100%", textAlign: "left", padding: "12px 16px",
+                        fontSize: 13, color: "#C44E1A", background: "none", border: "none", cursor: "pointer",
+                      }}>
                         Sign out
                       </button>
                     </div>
@@ -277,9 +286,12 @@ export function Navbar() {
               <h2 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 400, color: "#1A1410" }}>
                 Wallet
               </h2>
-              <button onClick={() => setWalletPanelOpen(false)}
-                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: "rgba(26,20,16,0.4)" }}>
-                âœ•
+              <button
+                onClick={() => setWalletPanelOpen(false)}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(26,20,16,0.4)", lineHeight: 1 }}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                </svg>
               </button>
             </div>
             <ConnectWallet />
@@ -310,23 +322,24 @@ export function Navbar() {
                 Make a Wish
               </Link>
 
-              {/* Connect wallet in mobile menu */}
+              {/* Wallet section in mobile menu */}
               <div style={{ padding: "16px", background: "rgba(26,20,16,0.03)", borderRadius: 12 }}>
-                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(26,20,16,0.35)", marginBottom: 12 }}>
+                <p style={{
+                  fontSize: 11, fontWeight: 600, letterSpacing: "0.1em",
+                  textTransform: "uppercase", color: "rgba(26,20,16,0.35)", marginBottom: 12,
+                }}>
                   Wallet
                 </p>
                 <ConnectWallet />
               </div>
 
               {user && (
-                <Link
-                  href={profileUrl}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 10,
-                    padding: "12px 16px",
-                    background: "rgba(26,20,16,0.04)",
-                    borderRadius: 12, textDecoration: "none",
-                  }}>
+                <Link href={profileUrl} style={{
+                  display: "flex", alignItems: "center", gap: 10,
+                  padding: "12px 16px",
+                  background: "rgba(26,20,16,0.04)",
+                  borderRadius: 12, textDecoration: "none",
+                }}>
                   {user?.image ? (
                     <Image src={user.image} alt="" width={32} height={32} style={{ borderRadius: "50%" }} />
                   ) : (
