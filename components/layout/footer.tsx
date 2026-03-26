@@ -4,7 +4,7 @@ import Image from "next/image"
 const FOOTER_LINKS = [
   { href: "/about",   label: "About" },
   { href: "/faq",     label: "FAQ" },
-  { href: "/legal",   label: "Privacy Policy" },
+  { href: "/legal.html",   label: "Privacy Policy" },
   { href: "/terms",   label: "Terms & Conditions" },
 ]
 
