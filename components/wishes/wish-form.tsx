@@ -71,9 +71,10 @@ export function WishForm() {
       setError("A deadline is required for on-chain wishes."); return
     }
     setError(null)
-    try {
+        try {
       const goalAmountRaw = parseUnits(form.goalAmount, 6)
       const deadlineTimestamp = BigInt(Math.floor(new Date(form.deadline).getTime() / 1000))
+      
       setStep("creating")
       const tx = await writeContractAsync({
         address: ANGELVOW_WISH_ADDRESS,
@@ -82,15 +83,20 @@ export function WishForm() {
         args: [goalAmountRaw, deadlineTimestamp],
         chainId: base.id,
       })
+
       setStep("saving")
       const res = await fetch("/api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, txHash: tx }),
+        body: JSON.stringify({ ...form, onChainId: null, status: "ACTIVE" }), 
       })
+      
       const data = await res.json()
       if (!res.ok) throw new Error(data.message ?? "Failed to save wish")
-      router.push(`/wish/${data.id}`)
+      
+      if (data.wish?.id) {
+        router.push(`/wish/${data.wish.id}`)
+      }
     } catch (err: any) {
       setError(err.shortMessage ?? err.message ?? "Something went wrong")
       setStep("idle")
