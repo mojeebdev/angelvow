@@ -26,12 +26,19 @@ export function DonateModal({ wish, onClose, onSuccess }: DonateModalProps) {
   const remaining = Math.max(0, Number(wish.goalAmount) - Number(wish.raisedAmount))
 
   async function handleDonate() {
-    if (!amount || Number(amount) <= 0) { setError("Enter a valid amount."); return }
-    if (!isConnected || !address) { setError("Connect your wallet to donate."); return }
+    if (!amount || Number(amount) <= 0) { 
+      setError("Enter a valid amount.")
+      return 
+    }
+    if (!isConnected || !address) { 
+      setError("Connect your wallet to donate.")
+      return 
+    }
 
     setError(null)
     try {
       setStep("approving")
+      
       // Step 1: On-chain transaction using the numeric onChainId
       const { donateTx } = await donate(BigInt((wish as any).onChainId ?? 1), amount)
       
@@ -55,8 +62,12 @@ export function DonateModal({ wish, onClose, onSuccess }: DonateModalProps) {
 
       setTxHash(donateTx)
       setStep("idle")
-      onSuccess?.()
+      
+      // Call onSuccess to trigger re-validation of the feed data
+      if (onSuccess) onSuccess()
+      
     } catch (err: any) {
+      console.error("Donation flow error:", err)
       setError(err.shortMessage ?? err.message ?? "Transaction failed")
       setStep("idle")
     }
