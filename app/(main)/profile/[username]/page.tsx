@@ -23,20 +23,31 @@ function pct(raised: string, goal: string) {
 
 export default function ProfilePage() {
   const params = useParams()
+  const slug = params.username as string
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
-    fetch(`/api/users?username=${params.username}`)
+    // Try username first, fall back to id lookup
+    fetch(`/api/users?username=${slug}`)
       .then((r) => r.json())
       .then((data) => {
-        if (data.user) setProfile(data.user)
-        else setNotFound(true)
+        if (data.user) {
+          setProfile(data.user)
+        } else {
+          // Fallback: treat slug as id
+          return fetch(`/api/users?id=${slug}`)
+            .then(r => r.json())
+            .then(d => {
+              if (d.user) setProfile(d.user)
+              else setNotFound(true)
+            })
+        }
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false))
-  }, [params.username])
+  }, [slug])
 
   if (loading) return (
     <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 28px" }}>
@@ -60,7 +71,6 @@ export default function ProfilePage() {
 
   return (
     <div>
-      {/* Hero / Identity */}
       <div style={{
         background: "linear-gradient(135deg, #F5EBD8 0%, #FCEEE0 60%, #F5E6D0 100%)",
         padding: "52px 28px 44px",
@@ -99,8 +109,6 @@ export default function ProfilePage() {
       </div>
 
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "32px 28px 80px" }}>
-
-        {/* Stats */}
         <div style={{
           display: "grid", gridTemplateColumns: "repeat(3, 1fr)",
           background: "#fff", border: "1px solid rgba(26,20,16,0.07)",
@@ -122,32 +130,17 @@ export default function ProfilePage() {
           ))}
         </div>
 
-        {/* Wishes */}
         {profile.wishes.length > 0 && (
           <section style={{ marginBottom: 32 }}>
-            <h2 style={{
-              fontFamily: "var(--font-playfair), serif",
-              fontSize: 20, fontWeight: 400, color: "#1A1410",
-              marginBottom: 14, paddingBottom: 12,
-              borderBottom: "1px solid rgba(26,20,16,0.08)",
-            }}>
+            <h2 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 20, fontWeight: 400, color: "#1A1410", marginBottom: 14, paddingBottom: 12, borderBottom: "1px solid rgba(26,20,16,0.08)" }}>
               Wishes
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {profile.wishes.map((w) => (
-                <Link key={w.id} href={`/wish/${w.id}`} style={{
-                  display: "block", padding: "16px 18px",
-                  background: "#fff", borderRadius: 12, textDecoration: "none",
-                  border: "1px solid rgba(26,20,16,0.07)",
-                  transition: "box-shadow 0.15s",
-                }}>
+                <Link key={w.id} href={`/wish/${w.id}`} style={{ display: "block", padding: "16px 18px", background: "#fff", borderRadius: 12, textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 10 }}>
-                    <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 15, fontWeight: 400, color: "#1A1410" }}>
-                      {w.title}
-                    </span>
-                    {w.isUrgent && (
-                      <span className="badge badge-urgent" style={{ flexShrink: 0 }}>Urgent</span>
-                    )}
+                    <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 15, fontWeight: 400, color: "#1A1410" }}>{w.title}</span>
+                    {w.isUrgent && <span className="badge badge-urgent" style={{ flexShrink: 0 }}>Urgent</span>}
                   </div>
                   <div className="progress-track" style={{ marginBottom: 6 }}>
                     <div className="progress-fill" style={{ width: `${pct(w.raisedAmount, w.goalAmount)}%` }} />
@@ -162,55 +155,33 @@ export default function ProfilePage() {
           </section>
         )}
 
-        {/* Donations */}
         {profile.donations.length > 0 && (
           <section style={{ marginBottom: 32 }}>
-            <h2 style={{
-              fontFamily: "var(--font-playfair), serif",
-              fontSize: 20, fontWeight: 400, color: "#1A1410",
-              marginBottom: 14, paddingBottom: 12,
-              borderBottom: "1px solid rgba(26,20,16,0.08)",
-            }}>
+            <h2 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 20, fontWeight: 400, color: "#1A1410", marginBottom: 14, paddingBottom: 12, borderBottom: "1px solid rgba(26,20,16,0.08)" }}>
               Donations Made
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {profile.donations.map((d) => (
-                <Link key={d.id} href={`/wish/${d.wish.id}`} style={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "14px 18px", background: "#fff", borderRadius: 12,
-                  textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)",
-                }}>
+                <Link key={d.id} href={`/wish/${d.wish.id}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#fff", borderRadius: 12, textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)" }}>
                   <div>
                     <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 14, color: "#1A1410", marginBottom: 3 }}>{d.wish.title}</p>
                     <p style={{ fontSize: 11, color: "rgba(26,20,16,0.4)" }}>{formatDate(d.createdAt)}</p>
                   </div>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: "#27AE60", flexShrink: 0 }}>
-                    +${Number(d.amount).toLocaleString()}
-                  </span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: "#27AE60", flexShrink: 0 }}>+${Number(d.amount).toLocaleString()}</span>
                 </Link>
               ))}
             </div>
           </section>
         )}
 
-        {/* Vaults */}
         {profile.vaults.length > 0 && (
           <section>
-            <h2 style={{
-              fontFamily: "var(--font-playfair), serif",
-              fontSize: 20, fontWeight: 400, color: "#1A1410",
-              marginBottom: 14, paddingBottom: 12,
-              borderBottom: "1px solid rgba(26,20,16,0.08)",
-            }}>
+            <h2 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 20, fontWeight: 400, color: "#1A1410", marginBottom: 14, paddingBottom: 12, borderBottom: "1px solid rgba(26,20,16,0.08)" }}>
               Vaults
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {profile.vaults.map((v) => (
-                <Link key={v.id} href={`/vaults/${v.id}`} style={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between",
-                  padding: "14px 18px", background: "#fff", borderRadius: 12,
-                  textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)",
-                }}>
+                <Link key={v.id} href={`/vaults/${v.id}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 18px", background: "#fff", borderRadius: 12, textDecoration: "none", border: "1px solid rgba(26,20,16,0.07)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ fontSize: 18, color: "rgba(224,123,57,0.5)" }}>⬡</span>
                     <span style={{ fontFamily: "var(--font-playfair), serif", fontSize: 14, color: "#1A1410" }}>{v.name}</span>
@@ -222,7 +193,6 @@ export default function ProfilePage() {
           </section>
         )}
 
-        {/* Empty state */}
         {profile.wishes.length === 0 && profile.donations.length === 0 && profile.vaults.length === 0 && (
           <div style={{ textAlign: "center", padding: "60px 0" }}>
             <p style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 400, color: "rgba(26,20,16,0.3)", marginBottom: 10 }}>
@@ -233,7 +203,6 @@ export default function ProfilePage() {
             </Link>
           </div>
         )}
-
       </div>
     </div>
   )

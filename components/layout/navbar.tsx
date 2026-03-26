@@ -5,7 +5,8 @@ import { useSession, signOut } from "next-auth/react"
 import { useAccount } from "wagmi"
 import { formatAddress } from "@/lib/utils/format"
 import Image from "next/image"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { ConnectWallet } from "@/components/wallet/connect-wallet"
 
 const NAV_LINKS = [
   { href: "/feed",   label: "Feed" },
@@ -21,15 +22,34 @@ export function Navbar() {
   const shortWallet = isConnected && address ? formatAddress(address) : null
   const displayName = user?.name?.split(" ")[0] ?? shortWallet ?? null
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [walletPanelOpen, setWalletPanelOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Close menu on route change
-  useEffect(() => { setMenuOpen(false) }, [pathname])
+  useEffect(() => { setMenuOpen(false); setDropdownOpen(false) }, [pathname])
 
   // Lock body scroll when menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : ""
     return () => { document.body.style.overflow = "" }
   }, [menuOpen])
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handler)
+    return () => document.removeEventListener("mousedown", handler)
+  }, [])
+
+  // Build profile URL using id as fallback so it never breaks
+  const profileUrl = user
+    ? `/profile/${(user as any).username ?? (user as any).id ?? "me"}`
+    : "/feed"
 
   return (
     <>
@@ -75,6 +95,15 @@ export function Navbar() {
         }
         .mobile-nav-link:hover { color: #E07B39; }
         .mobile-nav-link.active { color: #E07B39; font-weight: 500; }
+        .wallet-panel {
+          position: fixed; inset: 60px 0 0 0; z-index: 45;
+          background: rgba(251,247,242,0.98);
+          backdrop-filter: blur(12px);
+          display: flex; flex-direction: column;
+          padding: 32px 24px;
+          border-top: 1px solid rgba(26,20,16,0.08);
+          animation: slideDown 0.2s ease both;
+        }
         @media (max-width: 640px) {
           .nav-link-desktop { display: none !important; }
           .hamburger-btn { display: flex !important; }
@@ -135,15 +164,34 @@ export function Navbar() {
                   Make a Wish
                 </Link>
 
+                {/* Connect Wallet button â€” desktop */}
+                {user && (
+                  <button
+                    className="desktop-user-menu"
+                    onClick={() => setWalletPanelOpen(o => !o)}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 6,
+                      padding: "7px 14px",
+                      border: "1px solid rgba(224,123,57,0.25)",
+                      borderRadius: 100, background: isConnected ? "rgba(224,123,57,0.08)" : "transparent",
+                      cursor: "pointer", fontSize: 12, color: isConnected ? "#E07B39" : "rgba(26,20,16,0.5)",
+                    }}>
+                    <span style={{ fontSize: 14 }}>{isConnected ? "í´—" : "í´Œ"}</span>
+                    {isConnected && address ? `${address.slice(0,6)}â€¦${address.slice(-4)}` : "Connect Wallet"}
+                  </button>
+                )}
+
                 {/* Desktop user dropdown */}
-                <div style={{ position: "relative" }} className="desktop-user-menu group">
-                  <button style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    padding: "7px 14px",
-                    border: "1px solid rgba(26,20,16,0.12)",
-                    borderRadius: 100, background: "transparent",
-                    cursor: "pointer", fontSize: 13, color: "rgba(26,20,16,0.6)",
-                  }}>
+                <div ref={dropdownRef} style={{ position: "relative" }} className="desktop-user-menu">
+                  <button
+                    onClick={() => setDropdownOpen(o => !o)}
+                    style={{
+                      display: "flex", alignItems: "center", gap: 8,
+                      padding: "7px 14px",
+                      border: "1px solid rgba(26,20,16,0.12)",
+                      borderRadius: 100, background: "transparent",
+                      cursor: "pointer", fontSize: 13, color: "rgba(26,20,16,0.6)",
+                    }}>
                     {user?.image ? (
                       <Image src={user.image} alt="" width={20} height={20} style={{ borderRadius: "50%" }} />
                     ) : (
@@ -157,28 +205,32 @@ export function Navbar() {
                       </div>
                     )}
                     <span style={{ fontSize: 13 }}>{displayName}</span>
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ opacity: 0.4 }}>
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+                      style={{ opacity: 0.4, transform: dropdownOpen ? "rotate(180deg)" : "none", transition: "transform 0.15s" }}>
                       <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   </button>
-                  <div style={{
-                    position: "absolute", right: 0, top: "calc(100% + 6px)", width: 180,
-                    background: "#fff", border: "1px solid rgba(26,20,16,0.08)",
-                    borderRadius: 12, boxShadow: "0 8px 32px rgba(26,20,16,0.1)",
-                    opacity: 0, pointerEvents: "none",
-                  }} className="group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all">
-                    {user && (
-                      <Link
-                        href={`/profile/${(user as any).username ?? user.name?.toLowerCase().replace(/\s+/g, "-") ?? "me"}`}
-                        style={{ display: "block", padding: "12px 16px", fontSize: 13, color: "rgba(26,20,16,0.6)", textDecoration: "none", borderBottom: "1px solid rgba(26,20,16,0.06)" }}>
-                        Profile
-                      </Link>
-                    )}
-                    <button onClick={() => signOut({ callbackUrl: "/login" })}
-                      style={{ width: "100%", textAlign: "left", padding: "12px 16px", fontSize: 13, color: "#C44E1A", background: "none", border: "none", cursor: "pointer" }}>
-                      Sign out
-                    </button>
-                  </div>
+
+                  {dropdownOpen && (
+                    <div style={{
+                      position: "absolute", right: 0, top: "calc(100% + 6px)", width: 180,
+                      background: "#fff", border: "1px solid rgba(26,20,16,0.08)",
+                      borderRadius: 12, boxShadow: "0 8px 32px rgba(26,20,16,0.1)",
+                      zIndex: 100, overflow: "hidden",
+                    }}>
+                      {user && (
+                        <Link
+                          href={profileUrl}
+                          style={{ display: "block", padding: "12px 16px", fontSize: 13, color: "rgba(26,20,16,0.6)", textDecoration: "none", borderBottom: "1px solid rgba(26,20,16,0.06)" }}>
+                          Profile
+                        </Link>
+                      )}
+                      <button onClick={() => signOut({ callbackUrl: "/login" })}
+                        style={{ width: "100%", textAlign: "left", padding: "12px 16px", fontSize: 13, color: "#C44E1A", background: "none", border: "none", cursor: "pointer" }}>
+                        Sign out
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Mobile hamburger */}
@@ -199,7 +251,6 @@ export function Navbar() {
                 <Link href="/login" className="btn-primary desktop-make-wish" style={{ padding: "9px 22px" }}>
                   Sign in
                 </Link>
-                {/* Mobile hamburger for logged-out */}
                 <button className="hamburger-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Toggle menu">
                   {menuOpen ? (
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -218,11 +269,27 @@ export function Navbar() {
         </div>
       </nav>
 
+      {/* Wallet panel overlay */}
+      {walletPanelOpen && (
+        <div className="wallet-panel">
+          <div style={{ maxWidth: 400, width: "100%", margin: "0 auto" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
+              <h2 style={{ fontFamily: "var(--font-playfair), serif", fontSize: 22, fontWeight: 400, color: "#1A1410" }}>
+                Wallet
+              </h2>
+              <button onClick={() => setWalletPanelOpen(false)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: "rgba(26,20,16,0.4)" }}>
+                âœ•
+              </button>
+            </div>
+            <ConnectWallet />
+          </div>
+        </div>
+      )}
+
       {/* Mobile overlay menu */}
       {menuOpen && (
         <div className="mobile-overlay">
-
-          {/* Nav links */}
           <nav style={{ marginBottom: 24 }}>
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href || (link.href !== "/feed" && pathname.startsWith(link.href))
@@ -234,7 +301,6 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* CTA */}
           {user || isConnected ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <Link href="/wish/create" className="btn-primary" style={{ justifyContent: "center", padding: "14px 20px", fontSize: 14 }}>
@@ -244,9 +310,17 @@ export function Navbar() {
                 Make a Wish
               </Link>
 
+              {/* Connect wallet in mobile menu */}
+              <div style={{ padding: "16px", background: "rgba(26,20,16,0.03)", borderRadius: 12 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(26,20,16,0.35)", marginBottom: 12 }}>
+                  Wallet
+                </p>
+                <ConnectWallet />
+              </div>
+
               {user && (
                 <Link
-                  href={`/profile/${(user as any).username ?? user.name?.toLowerCase().replace(/\s+/g, "-") ?? "me"}`}
+                  href={profileUrl}
                   style={{
                     display: "flex", alignItems: "center", gap: 10,
                     padding: "12px 16px",
@@ -278,8 +352,7 @@ export function Navbar() {
                   padding: "12px 16px", borderRadius: 12,
                   border: "1px solid rgba(196,78,26,0.2)",
                   background: "transparent", fontSize: 14,
-                  color: "#C44E1A", cursor: "pointer",
-                  fontWeight: 500,
+                  color: "#C44E1A", cursor: "pointer", fontWeight: 500,
                 }}>
                 Sign out
               </button>
@@ -290,21 +363,13 @@ export function Navbar() {
             </Link>
           )}
 
-          {/* Footer links in mobile menu */}
-          <div style={{
-            marginTop: "auto", paddingTop: 32,
-            display: "flex", gap: 20, flexWrap: "wrap",
-          }}>
-            {[
-              { href: "/legal",  label: "Privacy" },
-              { href: "/terms",  label: "Terms" },
-            ].map(({ href, label }) => (
+          <div style={{ marginTop: "auto", paddingTop: 32, display: "flex", gap: 20, flexWrap: "wrap" }}>
+            {[{ href: "/legal", label: "Privacy" }, { href: "/terms", label: "Terms" }].map(({ href, label }) => (
               <Link key={href} href={href} style={{ fontSize: 12, color: "rgba(26,20,16,0.35)", textDecoration: "none" }}>
                 {label}
               </Link>
             ))}
           </div>
-
         </div>
       )}
     </>
