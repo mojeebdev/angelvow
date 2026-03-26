@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/utils/format"
 
 type WishDetail = {
   id: string; 
-  slug: string; // Added slug to the type definition
+  slug: string; 
   title: string; 
   description: string; 
   goalAmount: string;
@@ -36,7 +36,7 @@ function daysLeft(deadline: string | null) {
 
 export default function WishPage() {
   const params = useParams()
-  const slug = params.slug as string // Use slug instead of id
+  const slug = params.slug as string 
   const [wish, setWish] = useState<WishDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [donateOpen, setDonateOpen] = useState(false)
@@ -44,7 +44,7 @@ export default function WishPage() {
   const load = useCallback(async () => {
     if (!slug) return
     try {
-      // API call now uses the slug parameter
+      
       const r = await fetch(`/api/wishes/${slug}`)
       const d = await r.json()
       setWish(d.wish ?? null)

@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { Prisma } from "@prisma/client"
 
-// Utility to create URL-friendly slugs
+
 function slugify(text: string) {
   return text
     .toString()
@@ -25,7 +25,7 @@ export async function GET() {
         }
       }
     })
-    // Returning as an object to prevent frontend "undefined" errors
+    
     return NextResponse.json({ wishes })
   } catch (err) {
     console.error("[GET /api/wishes]", err)

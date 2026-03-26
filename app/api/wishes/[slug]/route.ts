@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { Prisma } from "@prisma/client"
 
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    const { id } = await params
+    const { slug } = await params
+    
     const wish = await prisma.wish.findUnique({
-      where: { id },
+      where: { slug }, 
       include: {
         user: { select: { id: true, name: true, username: true, image: true } },
         vault: { select: { id: true, name: true } },
@@ -36,16 +36,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
     return NextResponse.json({ wish: serializedWish })
   } catch (err) {
-    console.error("[GET /api/wishes/[id]]", err)
+    console.error("[GET /api/wishes/[slug]]", err)
     return NextResponse.json({ message: "Failed to fetch wish" }, { status: 500 })
   }
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    const { id } = await params
+    const { slug } = await params
     const body = await req.json()
-    
     
     const { title, description, imageUrl, status, onChainId } = body
     
@@ -57,13 +56,20 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (onChainId) updateData.onChainId = BigInt(onChainId) 
 
     const wish = await prisma.wish.update({
-      where: { id },
+      where: { slug }, 
       data: updateData,
     })
+
+   
+    const serializedWish = JSON.parse(
+      JSON.stringify(wish, (key, value) =>
+        typeof value === "bigint" ? value.toString() : value
+      )
+    )
     
-    return NextResponse.json({ wish })
+    return NextResponse.json({ wish: serializedWish })
   } catch (err) {
-    console.error("[PATCH /api/wishes/[id]]", err)
+    console.error("[PATCH /api/wishes/[slug]]", err)
     return NextResponse.json({ message: "Failed to update wish" }, { status: 500 })
   }
 }
