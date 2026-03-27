@@ -2,15 +2,14 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
-
 function slugify(text: string) {
   return text
     .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')     
-    .replace(/[^\w-]+/g, '')  
-    .replace(/--+/g, '-')     
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
 }
 
 export async function GET(req: NextRequest) {
@@ -24,13 +23,22 @@ export async function GET(req: NextRequest) {
       include: {
         owner: { select: { id: true, name: true, username: true, image: true } },
         _count: { select: { wishes: true, members: true } },
+        wishes: {
+          select: { raisedAmount: true },
+        },
       },
       orderBy: { createdAt: "desc" },
       take: limit,
       ...(cursor && { skip: 1, cursor: { id: cursor } }),
     })
 
-    return NextResponse.json({ vaults })
+    // Compute totalRaised per vault, strip raw wishes array before returning
+    const serialized = vaults.map(({ wishes, ...vault }) => ({
+      ...vault,
+      totalRaised: wishes.reduce((acc, w) => acc + Number(w.raisedAmount), 0),
+    }))
+
+    return NextResponse.json({ vaults: serialized })
   } catch (err) {
     console.error("[GET /api/vaults]", err)
     return NextResponse.json({ message: "Failed to fetch vaults" }, { status: 500 })
@@ -51,7 +59,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "Vault name is required" }, { status: 400 })
     }
 
-    
     const baseSlug = slugify(name)
     const uniqueSuffix = Math.random().toString(36).substring(2, 7)
     const slug = `${baseSlug}-${uniqueSuffix}`
@@ -59,7 +66,7 @@ export async function POST(req: NextRequest) {
     const vault = await prisma.vault.create({
       data: {
         name: name.trim(),
-        slug, 
+        slug,
         description: description?.trim() ?? null,
         isPublic: isPublic ?? true,
         ownerId: session.user.id,
@@ -72,7 +79,7 @@ export async function POST(req: NextRequest) {
       data: { vaultId: vault.id, userId: session.user.id },
     })
 
-    return NextResponse.json(vault, { status: 201 })
+    return NextResponse.json({ vault }, { status: 201 })
   } catch (err) {
     console.error("[POST /api/vaults]", err)
     return NextResponse.json({ message: "Failed to create vault" }, { status: 500 })

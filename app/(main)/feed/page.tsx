@@ -5,7 +5,7 @@ import { WishCard } from "@/components/wishes/wish-card"
 
 type Wish = {
   id: string
-  slug: string 
+  slug: string
   title: string
   description: string
   goalAmount: string
@@ -21,6 +21,7 @@ type Wish = {
 type Stats = {
   totalWishes: number
   totalRaised: number
+  totalDonations: number
 }
 
 const FILTERS = ["All", "Urgent", "Almost Funded", "Newest"]
@@ -37,7 +38,7 @@ function formatRaised(amount: number) {
 
 export default function FeedPage() {
   const [wishes, setWishes] = useState<Wish[]>([])
-  const [stats, setStats] = useState<Stats>({ totalWishes: 0, totalRaised: 0 })
+  const [stats, setStats] = useState<Stats>({ totalWishes: 0, totalRaised: 0, totalDonations: 0 })
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState("All")
 
@@ -114,12 +115,17 @@ export default function FeedPage() {
             flexWrap: "wrap",
           }}>
             {[
-              { num: loading ? "—" : `${stats.totalWishes.toLocaleString()}`, label: "Wishes made" },
-              { num: loading ? "—" : formatRaised(stats.totalRaised), label: "Funded on-chain" },
-              { 
-                // CRITICAL FIX: Added optional chaining and fallback for _count
-                num: loading ? "—" : `${wishes.reduce((acc, w) => acc + (w._count?.donations ?? 0), 0)}`, 
-                label: "Total donations" 
+              {
+                num: loading ? "—" : `${stats.totalWishes.toLocaleString()}`,
+                label: "Wishes made",
+              },
+              {
+                num: loading ? "—" : formatRaised(stats.totalRaised),
+                label: "Funded on-chain",
+              },
+              {
+                num: loading ? "—" : `${stats.totalDonations.toLocaleString()}`,
+                label: "Total donations",
               },
             ].map((s, i) => (
               <div key={i}>
@@ -213,10 +219,10 @@ export default function FeedPage() {
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20 }}>
             {filtered.map((wish, i) => (
-              <WishCard 
-                key={wish.id} 
-                wish={wish} 
-                index={i} 
+              <WishCard
+                key={wish.id}
+                wish={wish}
+                index={i}
               />
             ))}
           </div>

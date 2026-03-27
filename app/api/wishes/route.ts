@@ -17,7 +17,7 @@ function slugify(text: string) {
 export async function GET() {
   try {
     const wishes = await prisma.wish.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: { in: ["ACTIVE", "FUNDED"] } },
       orderBy: { createdAt: "desc" },
       include: {
         user: {
@@ -33,12 +33,14 @@ export async function GET() {
     })
 
     const totalRaised = wishes.reduce((acc, w) => acc + Number(w.raisedAmount), 0)
+    const totalDonations = wishes.reduce((acc, w) => acc + w._count.donations, 0)
 
     return NextResponse.json({
       wishes,
       stats: {
         totalWishes: wishes.length,
         totalRaised,
+        totalDonations,
       },
     })
   } catch (err) {
@@ -80,13 +82,12 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    
+    // Send wish published email (non-blocking)
     try {
       const user = await prisma.user.findUnique({
         where: { id: session.user.id },
         select: { email: true, name: true },
       })
-
       if (user?.email) {
         await sendWishPublishedEmail({
           to: user.email,
@@ -97,7 +98,6 @@ export async function POST(req: NextRequest) {
         })
       }
     } catch (emailErr) {
-      
       console.error("[POST /api/wishes] Email error:", emailErr)
     }
 
