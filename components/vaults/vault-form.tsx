@@ -46,6 +46,7 @@ export function VaultForm() {
     maxMembers: "", 
     winnerCount: "", 
     deadline: "",
+    deadlineTime: "23:59",
   })
 
   function set(field: string, value: string) {
@@ -73,10 +74,10 @@ export function VaultForm() {
     setError(null)
     try {
       const contributionRaw = parseUnits(form.contributionAmount, 6)
-      const deadlineTimestamp = BigInt(Math.floor(new Date(form.deadline).getTime() / 1000))
+      const deadlineTimestamp = BigInt(Math.floor(new Date(`${form.deadline}T${form.deadlineTime}:00`).getTime() / 1000))
       
       setStep("creating")
-      // Step 1: Blockchain Transaction
+      
       const tx = await writeContractAsync({
         address: ANGELVOW_VAULT_ADDRESS,
         abi: ANGELVOW_VAULT_ABI,
@@ -86,7 +87,7 @@ export function VaultForm() {
       })
 
       setStep("saving")
-      // Step 2: Save to Database (Server handles slug generation)
+      
       const res = await fetch("/api/vaults", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -105,7 +106,7 @@ export function VaultForm() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.message ?? "Failed to save vault")
       
-      // Redirect to the newly created vault using the slug returned by API
+      
       router.push(`/vaults/${data.slug}`)
     } catch (err: any) {
       setError(err.shortMessage ?? err.message ?? "Something went wrong")
@@ -152,8 +153,12 @@ export function VaultForm() {
         </div>
         <div>
           <label style={labelStyle}>Deadline *</label>
-          <input type="date" value={form.deadline} onChange={(e) => set("deadline", e.target.value)}
-            style={inputStyle} onFocus={focusInput} onBlur={blurInput} />
+          <div style={{ display: "flex", gap: 8 }}>
+            <input type="date" value={form.deadline} onChange={(e) => set("deadline", e.target.value)}
+              style={{ ...inputStyle, flex: 1 }} onFocus={focusInput} onBlur={blurInput} />
+            <input type="time" value={form.deadlineTime} onChange={(e) => set("deadlineTime", e.target.value)}
+              style={{ ...inputStyle, width: 110, flex: "none" }} onFocus={focusInput} onBlur={blurInput} />
+          </div>
         </div>
       </div>
 

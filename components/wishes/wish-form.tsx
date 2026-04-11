@@ -43,8 +43,8 @@ export function WishForm() {
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState({
     title: "", description: "", goalAmount: "",
-    deadline: "", category: "", isUrgent: false, isAnonymous: false,
-    image: "" // Placeholder for image URL
+    deadline: "", deadlineTime: "23:59", category: "", isUrgent: false, isAnonymous: false,
+    image: ""
   })
 
   function set(field: string, value: string | boolean) {
@@ -67,7 +67,7 @@ export function WishForm() {
     setError(null)
     try {
       const goalAmountRaw = parseUnits(form.goalAmount, 6)
-      const deadlineTimestamp = BigInt(Math.floor(new Date(form.deadline).getTime() / 1000))
+      const deadlineTimestamp = BigInt(Math.floor(new Date(`${form.deadline}T${form.deadlineTime}:00`).getTime() / 1000))
       
       setStep("creating")
       // 1. Contract Call
@@ -135,8 +135,12 @@ export function WishForm() {
         </div>
         <div>
           <label style={labelStyle}>Deadline *</label>
-          <input type="date" value={form.deadline} onChange={(e) => set("deadline", e.target.value)}
-            style={inputStyle} />
+          <div style={{ display: "flex", gap: 8 }}>
+            <input type="date" value={form.deadline} onChange={(e) => set("deadline", e.target.value)}
+              style={{ ...inputStyle, flex: 1 }} />
+            <input type="time" value={form.deadlineTime} onChange={(e) => set("deadlineTime", e.target.value)}
+              style={{ ...inputStyle, width: 110, flex: "none" }} />
+          </div>
         </div>
       </div>
 
