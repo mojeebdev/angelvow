@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Terms & Conditions — AngelVow",
-    creator: "@mojeebeth",
+    creator: "@MojeebMotion",
   },
   robots: { index: true, follow: false },
 }
@@ -94,7 +94,7 @@ We may update these terms at any time. Continued use constitutes acceptance.
 
 ### 14. Contact
 Email: support@angelvow.xyz
-X: @mojeebeth
+X: @MojeebMotion
 Website: angelvow.xyz`
 
 function renderContent(text: string): ReactNode[] {

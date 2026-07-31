@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "About — AngelVow",
     description: "Decentralized wishlist & community funding on Base Mainnet.",
-    creator: "@mojeebeth",
+    creator: "@MojeebMotion",
   },
 }
 
@@ -169,14 +169,14 @@ export default function AboutPage() {
                 </svg>
                 mojeeb.eth@gmail.com
               </a>
-              <a href="https://x.com/mojeebeth" target="_blank" rel="noopener noreferrer" style={{
+              <a href="https://x.com/MojeebMotion" target="_blank" rel="noopener noreferrer" style={{
                 fontSize: 13, fontWeight: 600, color: "#E07B39", textDecoration: "none",
                 display: "flex", alignItems: "center", gap: 6,
               }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M1 1l5 5.8L1 13h1.5l4.2-4.8L10.5 13H13L7.7 6.9 12.5 1H11L6.5 5.5 3.5 1H1Z" fill="currentColor"/>
                 </svg>
-                @mojeebeth
+                @MojeebMotion
               </a>
               <a href="https://blindspotlab.xyz" target="_blank" rel="noopener noreferrer" style={{
                 fontSize: 13, fontWeight: 600, color: "#E07B39", textDecoration: "none",
