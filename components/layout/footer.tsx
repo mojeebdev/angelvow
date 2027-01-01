@@ -44,7 +44,20 @@ export function Footer() {
             ))}
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
+            {/* AngelVow's Arcapush listing. The badge is an SVG drawn by arcapush.com; the image loads with no
+                referrer, and the link keeps its referrer so Arcapush can count the visits AngelVow sends. */}
+            <a href="https://arcapush.com/startup/infrastructure/angelvow-wish-give-fulfill" target="_blank" rel="noopener" style={{ display: "block", lineHeight: 0 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a remote SVG badge; next/image would only pass it through */}
+              <img
+                src="https://arcapush.com/badge/product/angelvow-wish-give-fulfill"
+                alt="AngelVow on Arcapush"
+                height={28}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                style={{ display: "block", height: 28, width: "auto" }}
+              />
+            </a>
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <span style={{ fontSize: 11, color: "rgba(26,20,16,0.25)" }}>Powered by</span>
               <Image src="/base-logo.png" alt="Base" width={18} height={18} className="footer-img" />
